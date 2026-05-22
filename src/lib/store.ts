@@ -3,7 +3,10 @@
  * users/{uid} holds {tasks, habits, events, notes, settings, projects}.
  */
 import { create } from "zustand";
-import { doc, onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
+import {
+  collection, deleteDoc, doc, onSnapshot, setDoc,
+  type Unsubscribe,
+} from "firebase/firestore";
 import { getFbDb } from "./firebase";
 
 export type Priority = "low" | "medium" | "high" | "na";
@@ -120,13 +123,25 @@ type State = Data & {
 
 const EMPTY: Data = { tasks: [], habits: [], events: [], notes: "", projects: [], settings: {} };
 
-let unsub: Unsubscribe | null = null;
+let unsubMain: Unsubscribe | null = null;
+let unsubHabits: Unsubscribe | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let skipNextSnapshot = false;
 
 function userDoc(uid: string) { return doc(getFbDb(), "users", uid); }
+function habitsCol(uid: string) { return collection(getFbDb(), "users", uid, "habits"); }
+function habitDoc(uid: string, hid: string) { return doc(getFbDb(), "users", uid, "habits", hid); }
 
-function scheduleSave(uid: string, data: Data) {
+/** Persist a single habit doc immediately (no debounce). */
+function writeHabit(uid: string, h: Habit) {
+  setDoc(habitDoc(uid, h.id), { ...h, updatedAt: Date.now() }, { merge: true })
+    .catch((e) => console.error("[bitos] habit save failed", e));
+}
+function removeHabit(uid: string, id: string) {
+  deleteDoc(habitDoc(uid, id)).catch((e) => console.error("[bitos] habit delete failed", e));
+}
+
+function scheduleSave(uid: string, data: Omit<Data, "habits">) {
   if (typeof window === "undefined") return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -142,7 +157,7 @@ export const useBitStore = create<State>((set, get) => {
     const s = get();
     if (!s.userId) return;
     scheduleSave(s.userId, {
-      tasks: s.tasks, habits: s.habits, events: s.events,
+      tasks: s.tasks, events: s.events,
       notes: s.notes, projects: s.projects, settings: s.settings,
     });
   };
@@ -161,21 +176,26 @@ export const useBitStore = create<State>((set, get) => {
     ...EMPTY,
 
     hydrate: (userId) => {
-      if (unsub) { try { unsub(); } catch {} unsub = null; }
+      if (unsubMain) { try { unsubMain(); } catch {} unsubMain = null; }
+      if (unsubHabits) { try { unsubHabits(); } catch {} unsubHabits = null; }
       if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
       if (!userId || typeof window === "undefined") {
         set({ userId: null, syncing: false, loaded: false, ...EMPTY });
         return;
       }
       set({ userId, syncing: true, loaded: false, ...EMPTY });
-      unsub = onSnapshot(
+      unsubMain = onSnapshot(
         userDoc(userId),
         (snap) => {
           if (skipNextSnapshot) { skipNextSnapshot = false; set({ syncing: false, loaded: true }); return; }
           const d = snap.data() as Partial<Data> | undefined;
+          // One-time migration: move legacy habits[] field into subcollection.
+          if (d?.habits && Array.isArray(d.habits) && d.habits.length) {
+            d.habits.forEach((h) => writeHabit(userId, h));
+            setDoc(userDoc(userId), { habits: [] }, { merge: true }).catch(() => {});
+          }
           set({
             tasks: d?.tasks ?? [],
-            habits: d?.habits ?? [],
             events: d?.events ?? [],
             notes: d?.notes ?? "",
             projects: d?.projects ?? [],
@@ -186,6 +206,16 @@ export const useBitStore = create<State>((set, get) => {
           window.dispatchEvent(new Event("bitos:settings-loaded"));
         },
         (err) => { console.error("[bitos] firestore subscribe failed", err); set({ syncing: false, loaded: true }); },
+      );
+      unsubHabits = onSnapshot(
+        habitsCol(userId),
+        (snap) => {
+          const habits: Habit[] = snap.docs.map((d) => d.data() as Habit)
+            .filter((h) => h && h.id)
+            .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+          set({ habits });
+        },
+        (err) => console.error("[bitos] habits subscribe failed", err),
       );
     },
 
