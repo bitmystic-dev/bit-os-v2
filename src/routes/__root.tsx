@@ -82,6 +82,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  if (typeof window !== "undefined") {
+    // Init native (no-op on web). Fire-and-forget — safe to call multiple times.
+    import("@/lib/native").then((m) => m.initNative()).catch(() => {});
+  }
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
