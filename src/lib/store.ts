@@ -240,16 +240,24 @@ export const useBitStore = create<State>((set, get) => {
 
     addHabit: (name, color) => {
       const habit: Habit = { id: crypto.randomUUID(), name: name.trim() || "untitled", color, createdAt: Date.now(), history: {} };
-      set((s) => ({ habits: [...s.habits, habit] })); persist(); return habit;
+      set((s) => ({ habits: [...s.habits, habit] }));
+      const uid = get().userId; if (uid) writeHabit(uid, habit);
+      return habit;
     },
-    deleteHabit: (id) => { set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })); persist(); },
+    deleteHabit: (id) => {
+      set((s) => ({ habits: s.habits.filter((h) => h.id !== id) }));
+      const uid = get().userId; if (uid) removeHabit(uid, id);
+    },
     toggleHabitDay: (id, isoDate) => {
+      let updated: Habit | undefined;
       set((s) => ({
-        habits: s.habits.map((h) =>
-          h.id === id ? { ...h, history: { ...h.history, [isoDate]: !h.history[isoDate] } } : h,
-        ),
+        habits: s.habits.map((h) => {
+          if (h.id !== id) return h;
+          updated = { ...h, history: { ...h.history, [isoDate]: !h.history[isoDate] } };
+          return updated;
+        }),
       }));
-      persist();
+      const uid = get().userId; if (uid && updated) writeHabit(uid, updated);
     },
 
     addEvent: (e) => {
