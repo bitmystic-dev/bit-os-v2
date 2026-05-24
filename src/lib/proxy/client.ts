@@ -32,7 +32,7 @@ async function fetchJson<T>(path: string, init?: RequestInit, timeoutMs = 10000)
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetch(`${BASE}${path}`, { ...init, signal: ctrl.signal });
+      const res = await fetch(`${getBase()}${path}`, { ...init, signal: ctrl.signal });
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(`HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ""}`);
