@@ -94,7 +94,7 @@ export async function downloadApk(url: string, onProgress?: (p: number) => void)
         loaded += value.length;
         if (total) onProgress?.(loaded / total);
       }
-      const blob = new Blob(chunks);
+      const blob = new Blob(chunks as BlobPart[]);
       const buf = await blob.arrayBuffer();
       const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
       const filename = `bitos-update-${Date.now()}.apk`;
