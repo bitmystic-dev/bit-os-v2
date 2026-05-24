@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import {
   collection, deleteDoc, doc, onSnapshot, setDoc,
 } from "firebase/firestore";
-import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { getFbDb } from "@/lib/firebase";
+import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
+import { getFbDb, getFbStorage } from "@/lib/firebase";
 import type { Track } from "./player";
 
 export function useLibrary(userId: string | null) {
