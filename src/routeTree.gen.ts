@@ -20,6 +20,9 @@ import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedInspirationRouteImport } from './routes/_authenticated/inspiration'
 import { Route as AuthenticatedHabitsRouteImport } from './routes/_authenticated/habits'
 import { Route as AuthenticatedCodeRouteImport } from './routes/_authenticated/code'
+import { Route as ApiPublicWhatsNewRouteImport } from './routes/api/public/whats-new'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicMusicResolveRouteImport } from './routes/api/public/music/resolve'
 
 const SudoRoute = SudoRouteImport.update({
   id: '/sudo',
@@ -76,6 +79,21 @@ const AuthenticatedCodeRoute = AuthenticatedCodeRouteImport.update({
   path: '/code',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicWhatsNewRoute = ApiPublicWhatsNewRouteImport.update({
+  id: '/api/public/whats-new',
+  path: '/api/public/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMusicResolveRoute = ApiPublicMusicResolveRouteImport.update({
+  id: '/api/public/music/resolve',
+  path: '/api/public/music/resolve',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -88,6 +106,9 @@ export interface FileRoutesByFullPath {
   '/projects': typeof AuthenticatedProjectsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/syllabus': typeof AuthenticatedSyllabusRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
+  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -100,6 +121,9 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/syllabus': typeof AuthenticatedSyllabusRoute
   '/': typeof AuthenticatedIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
+  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,6 +138,9 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/syllabus': typeof AuthenticatedSyllabusRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
+  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +155,9 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/syllabus'
+    | '/api/public/version'
+    | '/api/public/whats-new'
+    | '/api/public/music/resolve'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -140,6 +170,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/syllabus'
     | '/'
+    | '/api/public/version'
+    | '/api/public/whats-new'
+    | '/api/public/music/resolve'
   id:
     | '__root__'
     | '/_authenticated'
@@ -153,12 +186,18 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/syllabus'
     | '/_authenticated/'
+    | '/api/public/version'
+    | '/api/public/whats-new'
+    | '/api/public/music/resolve'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SudoRoute: typeof SudoRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWhatsNewRoute: typeof ApiPublicWhatsNewRoute
+  ApiPublicMusicResolveRoute: typeof ApiPublicMusicResolveRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -240,6 +279,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCodeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/whats-new': {
+      id: '/api/public/whats-new'
+      path: '/api/public/whats-new'
+      fullPath: '/api/public/whats-new'
+      preLoaderRoute: typeof ApiPublicWhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/music/resolve': {
+      id: '/api/public/music/resolve'
+      path: '/api/public/music/resolve'
+      fullPath: '/api/public/music/resolve'
+      preLoaderRoute: typeof ApiPublicMusicResolveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -273,6 +333,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SudoRoute: SudoRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWhatsNewRoute: ApiPublicWhatsNewRoute,
+  ApiPublicMusicResolveRoute: ApiPublicMusicResolveRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
