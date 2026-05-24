@@ -2,11 +2,15 @@
  * Frontend SDK for the BitOS proxy.
  * Always call the proxy — never hit upstream providers directly from app code.
  */
+import { Capacitor } from "@capacitor/core";
 
-const ORIGIN =
-  typeof window !== "undefined" ? window.location.origin : "";
+const BACKEND_URL = "https://bitos-backend.lovable.app";
 
-const BASE = `${ORIGIN}/api/public`;
+function getBase(): string {
+  if (typeof window === "undefined") return "";
+  const origin = Capacitor.isNativePlatform() ? BACKEND_URL : window.location.origin;
+  return `${origin}/api/public`;
+}
 
 async function withRetry<T>(fn: () => Promise<T>, opts: { tries?: number; baseMs?: number } = {}): Promise<T> {
   const tries = opts.tries ?? 3;
@@ -28,7 +32,7 @@ async function fetchJson<T>(path: string, init?: RequestInit, timeoutMs = 10000)
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetch(`${BASE}${path}`, { ...init, signal: ctrl.signal });
+      const res = await fetch(`${getBase()}${path}`, { ...init, signal: ctrl.signal });
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(`HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ""}`);
@@ -58,7 +62,7 @@ export const proxy = {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const res = await fetch(`${BASE}/whats-new?url=${encodeURIComponent(url)}`, { signal: ctrl.signal });
+      const res = await fetch(`${getBase()}/whats-new?url=${encodeURIComponent(url)}`, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } finally { clearTimeout(t); }
