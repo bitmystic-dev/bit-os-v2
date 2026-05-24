@@ -1,13 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, THEMES, WALLPAPERS, type ThemeName, type Wallpaper } from "@/contexts/ThemeContext";
-import { getCustomWallpaper, setCustomWallpaper } from "@/components/WallpaperBackground";
-import { ref as storageRef, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { getFbStorage } from "@/lib/firebase";
-import { Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: Settings,
@@ -47,15 +42,14 @@ function Settings() {
             {WALLPAPERS.map((w) => (
               <button
                 key={w.id}
-                onClick={() => { setCustomWallpaper(null); setCustom({ wallpaper: w.id as Wallpaper }); }}
-                className={`group relative aspect-video rounded-md overflow-hidden border ${!getCustomWallpaper() && custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
+                onClick={() => setCustom({ wallpaper: w.id as Wallpaper })}
+                className={`group relative aspect-video rounded-md overflow-hidden border ${custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
               >
                 <div className={`absolute inset-0 bitos-${w.id === "none" ? "none" : w.id}`} />
                 <div className="absolute inset-x-0 bottom-0 bg-background/80 text-xs px-2 py-1 font-mono">{w.label}</div>
               </button>
             ))}
           </div>
-          <WallpaperUpload />
         </RetroWindow>
 
         <RetroWindow title="appearance.accent">
@@ -115,49 +109,5 @@ function Settings() {
         </RetroWindow>
       </div>
     </PageShell>
-  );
-}
-
-function WallpaperUpload() {
-  const { user } = useAuth();
-  const [pct, setPct] = useState<number | null>(null);
-  const [current, setCurrent] = useState<string | null>(getCustomWallpaper());
-  const fileRef = useRef<HTMLInputElement | null>(null);
-
-  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]; if (!file || !user) return;
-    if (file.size > 8 * 1024 * 1024) { alert("Max 8MB"); return; }
-    setPct(0);
-    try {
-      const path = `users/${user.id}/wallpapers/${Date.now()}-${file.name.replace(/[^a-z0-9._-]/gi, "_")}`;
-      const r = storageRef(getFbStorage(), path);
-      const task = uploadBytesResumable(r, file, { contentType: file.type });
-      await new Promise<void>((res, rej) => {
-        task.on("state_changed", (s) => setPct(s.bytesTransferred / s.totalBytes), rej, () => res());
-      });
-      const url = await getDownloadURL(task.snapshot.ref);
-      setCustomWallpaper(url); setCurrent(url);
-    } catch (e: any) { alert("Upload failed: " + (e?.message ?? "unknown")); }
-    finally { setPct(null); if (fileRef.current) fileRef.current.value = ""; }
-  }
-
-  return (
-    <div className="mt-3 pt-3 border-t border-border">
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
-      <div className="flex items-center gap-2">
-        <button className="bitos-btn" onClick={() => fileRef.current?.click()} disabled={pct !== null}>
-          <Upload className="h-4 w-4 mr-1" /> {pct !== null ? `${Math.round(pct * 100)}%` : "upload image"}
-        </button>
-        {current && (
-          <button className="bitos-btn" onClick={() => { setCustomWallpaper(null); setCurrent(null); }}>
-            <X className="h-4 w-4 mr-1" /> clear custom
-          </button>
-        )}
-      </div>
-      {current && (
-        <div className="mt-2 aspect-video rounded-md overflow-hidden border border-border bg-cover bg-center"
-             style={{ backgroundImage: `url(${current})` }} />
-      )}
-    </div>
   );
 }

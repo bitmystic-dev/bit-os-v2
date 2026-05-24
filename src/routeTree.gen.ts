@@ -17,14 +17,9 @@ import { Route as AuthenticatedSyllabusRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
-import { Route as AuthenticatedMusicRouteImport } from './routes/_authenticated/music'
 import { Route as AuthenticatedInspirationRouteImport } from './routes/_authenticated/inspiration'
 import { Route as AuthenticatedHabitsRouteImport } from './routes/_authenticated/habits'
 import { Route as AuthenticatedCodeRouteImport } from './routes/_authenticated/code'
-import { Route as AuthenticatedCameraRouteImport } from './routes/_authenticated/camera'
-import { Route as ApiPublicWhatsNewRouteImport } from './routes/api/public/whats-new'
-import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
-import { Route as ApiPublicMusicResolveRouteImport } from './routes/api/public/music/resolve'
 
 const SudoRoute = SudoRouteImport.update({
   id: '/sudo',
@@ -65,11 +60,6 @@ const AuthenticatedPlannerRoute = AuthenticatedPlannerRouteImport.update({
   path: '/planner',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedMusicRoute = AuthenticatedMusicRouteImport.update({
-  id: '/music',
-  path: '/music',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedInspirationRoute =
   AuthenticatedInspirationRouteImport.update({
     id: '/inspiration',
@@ -86,79 +76,44 @@ const AuthenticatedCodeRoute = AuthenticatedCodeRouteImport.update({
   path: '/code',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedCameraRoute = AuthenticatedCameraRouteImport.update({
-  id: '/camera',
-  path: '/camera',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const ApiPublicWhatsNewRoute = ApiPublicWhatsNewRouteImport.update({
-  id: '/api/public/whats-new',
-  path: '/api/public/whats-new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
-  id: '/api/public/version',
-  path: '/api/public/version',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicMusicResolveRoute = ApiPublicMusicResolveRouteImport.update({
-  id: '/api/public/music/resolve',
-  path: '/api/public/music/resolve',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
-  '/camera': typeof AuthenticatedCameraRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
-  '/music': typeof AuthenticatedMusicRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/syllabus': typeof AuthenticatedSyllabusRoute
-  '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
-  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
-  '/camera': typeof AuthenticatedCameraRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
-  '/music': typeof AuthenticatedMusicRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/syllabus': typeof AuthenticatedSyllabusRoute
   '/': typeof AuthenticatedIndexRoute
-  '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
-  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
-  '/_authenticated/camera': typeof AuthenticatedCameraRoute
   '/_authenticated/code': typeof AuthenticatedCodeRoute
   '/_authenticated/habits': typeof AuthenticatedHabitsRoute
   '/_authenticated/inspiration': typeof AuthenticatedInspirationRoute
-  '/_authenticated/music': typeof AuthenticatedMusicRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/syllabus': typeof AuthenticatedSyllabusRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/whats-new': typeof ApiPublicWhatsNewRoute
-  '/api/public/music/resolve': typeof ApiPublicMusicResolveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,62 +121,44 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/sudo'
-    | '/camera'
     | '/code'
     | '/habits'
     | '/inspiration'
-    | '/music'
     | '/planner'
     | '/projects'
     | '/settings'
     | '/syllabus'
-    | '/api/public/version'
-    | '/api/public/whats-new'
-    | '/api/public/music/resolve'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/sudo'
-    | '/camera'
     | '/code'
     | '/habits'
     | '/inspiration'
-    | '/music'
     | '/planner'
     | '/projects'
     | '/settings'
     | '/syllabus'
     | '/'
-    | '/api/public/version'
-    | '/api/public/whats-new'
-    | '/api/public/music/resolve'
   id:
     | '__root__'
     | '/_authenticated'
     | '/login'
     | '/sudo'
-    | '/_authenticated/camera'
     | '/_authenticated/code'
     | '/_authenticated/habits'
     | '/_authenticated/inspiration'
-    | '/_authenticated/music'
     | '/_authenticated/planner'
     | '/_authenticated/projects'
     | '/_authenticated/settings'
     | '/_authenticated/syllabus'
     | '/_authenticated/'
-    | '/api/public/version'
-    | '/api/public/whats-new'
-    | '/api/public/music/resolve'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SudoRoute: typeof SudoRoute
-  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
-  ApiPublicWhatsNewRoute: typeof ApiPublicWhatsNewRoute
-  ApiPublicMusicResolveRoute: typeof ApiPublicMusicResolveRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -282,13 +219,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlannerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/music': {
-      id: '/_authenticated/music'
-      path: '/music'
-      fullPath: '/music'
-      preLoaderRoute: typeof AuthenticatedMusicRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/inspiration': {
       id: '/_authenticated/inspiration'
       path: '/inspiration'
@@ -310,43 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCodeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/camera': {
-      id: '/_authenticated/camera'
-      path: '/camera'
-      fullPath: '/camera'
-      preLoaderRoute: typeof AuthenticatedCameraRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/api/public/whats-new': {
-      id: '/api/public/whats-new'
-      path: '/api/public/whats-new'
-      fullPath: '/api/public/whats-new'
-      preLoaderRoute: typeof ApiPublicWhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/version': {
-      id: '/api/public/version'
-      path: '/api/public/version'
-      fullPath: '/api/public/version'
-      preLoaderRoute: typeof ApiPublicVersionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/music/resolve': {
-      id: '/api/public/music/resolve'
-      path: '/api/public/music/resolve'
-      fullPath: '/api/public/music/resolve'
-      preLoaderRoute: typeof ApiPublicMusicResolveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedCameraRoute: typeof AuthenticatedCameraRoute
   AuthenticatedCodeRoute: typeof AuthenticatedCodeRoute
   AuthenticatedHabitsRoute: typeof AuthenticatedHabitsRoute
   AuthenticatedInspirationRoute: typeof AuthenticatedInspirationRoute
-  AuthenticatedMusicRoute: typeof AuthenticatedMusicRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -355,11 +255,9 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedCameraRoute: AuthenticatedCameraRoute,
   AuthenticatedCodeRoute: AuthenticatedCodeRoute,
   AuthenticatedHabitsRoute: AuthenticatedHabitsRoute,
   AuthenticatedInspirationRoute: AuthenticatedInspirationRoute,
-  AuthenticatedMusicRoute: AuthenticatedMusicRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
@@ -375,20 +273,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SudoRoute: SudoRoute,
-  ApiPublicVersionRoute: ApiPublicVersionRoute,
-  ApiPublicWhatsNewRoute: ApiPublicWhatsNewRoute,
-  ApiPublicMusicResolveRoute: ApiPublicMusicResolveRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
