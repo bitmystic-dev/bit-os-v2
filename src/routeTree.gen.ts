@@ -17,9 +17,11 @@ import { Route as AuthenticatedSyllabusRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
+import { Route as AuthenticatedMusicRouteImport } from './routes/_authenticated/music'
 import { Route as AuthenticatedInspirationRouteImport } from './routes/_authenticated/inspiration'
 import { Route as AuthenticatedHabitsRouteImport } from './routes/_authenticated/habits'
 import { Route as AuthenticatedCodeRouteImport } from './routes/_authenticated/code'
+import { Route as AuthenticatedCameraRouteImport } from './routes/_authenticated/camera'
 import { Route as ApiPublicWhatsNewRouteImport } from './routes/api/public/whats-new'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMusicResolveRouteImport } from './routes/api/public/music/resolve'
@@ -63,6 +65,11 @@ const AuthenticatedPlannerRoute = AuthenticatedPlannerRouteImport.update({
   path: '/planner',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedMusicRoute = AuthenticatedMusicRouteImport.update({
+  id: '/music',
+  path: '/music',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedInspirationRoute =
   AuthenticatedInspirationRouteImport.update({
     id: '/inspiration',
@@ -77,6 +84,11 @@ const AuthenticatedHabitsRoute = AuthenticatedHabitsRouteImport.update({
 const AuthenticatedCodeRoute = AuthenticatedCodeRouteImport.update({
   id: '/code',
   path: '/code',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCameraRoute = AuthenticatedCameraRouteImport.update({
+  id: '/camera',
+  path: '/camera',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const ApiPublicWhatsNewRoute = ApiPublicWhatsNewRouteImport.update({
@@ -99,9 +111,11 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
+  '/camera': typeof AuthenticatedCameraRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
+  '/music': typeof AuthenticatedMusicRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -113,9 +127,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
+  '/camera': typeof AuthenticatedCameraRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
+  '/music': typeof AuthenticatedMusicRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -130,9 +146,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
+  '/_authenticated/camera': typeof AuthenticatedCameraRoute
   '/_authenticated/code': typeof AuthenticatedCodeRoute
   '/_authenticated/habits': typeof AuthenticatedHabitsRoute
   '/_authenticated/inspiration': typeof AuthenticatedInspirationRoute
+  '/_authenticated/music': typeof AuthenticatedMusicRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -148,9 +166,11 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/sudo'
+    | '/camera'
     | '/code'
     | '/habits'
     | '/inspiration'
+    | '/music'
     | '/planner'
     | '/projects'
     | '/settings'
@@ -162,9 +182,11 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/sudo'
+    | '/camera'
     | '/code'
     | '/habits'
     | '/inspiration'
+    | '/music'
     | '/planner'
     | '/projects'
     | '/settings'
@@ -178,9 +200,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/login'
     | '/sudo'
+    | '/_authenticated/camera'
     | '/_authenticated/code'
     | '/_authenticated/habits'
     | '/_authenticated/inspiration'
+    | '/_authenticated/music'
     | '/_authenticated/planner'
     | '/_authenticated/projects'
     | '/_authenticated/settings'
@@ -258,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlannerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/music': {
+      id: '/_authenticated/music'
+      path: '/music'
+      fullPath: '/music'
+      preLoaderRoute: typeof AuthenticatedMusicRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/inspiration': {
       id: '/_authenticated/inspiration'
       path: '/inspiration'
@@ -277,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/code'
       fullPath: '/code'
       preLoaderRoute: typeof AuthenticatedCodeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/camera': {
+      id: '/_authenticated/camera'
+      path: '/camera'
+      fullPath: '/camera'
+      preLoaderRoute: typeof AuthenticatedCameraRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/api/public/whats-new': {
@@ -304,9 +342,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedCameraRoute: typeof AuthenticatedCameraRoute
   AuthenticatedCodeRoute: typeof AuthenticatedCodeRoute
   AuthenticatedHabitsRoute: typeof AuthenticatedHabitsRoute
   AuthenticatedInspirationRoute: typeof AuthenticatedInspirationRoute
+  AuthenticatedMusicRoute: typeof AuthenticatedMusicRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -315,9 +355,11 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedCameraRoute: AuthenticatedCameraRoute,
   AuthenticatedCodeRoute: AuthenticatedCodeRoute,
   AuthenticatedHabitsRoute: AuthenticatedHabitsRoute,
   AuthenticatedInspirationRoute: AuthenticatedInspirationRoute,
+  AuthenticatedMusicRoute: AuthenticatedMusicRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
@@ -340,3 +382,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
