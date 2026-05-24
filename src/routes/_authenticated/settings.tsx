@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, THEMES, WALLPAPERS, type ThemeName, type Wallpaper } from "@/contexts/ThemeContext";
+import { getCustomWallpaper, setCustomWallpaper } from "@/components/WallpaperBackground";
+import { ref as storageRef, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { getFbStorage } from "@/lib/firebase";
+import { Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: Settings,
@@ -42,14 +47,15 @@ function Settings() {
             {WALLPAPERS.map((w) => (
               <button
                 key={w.id}
-                onClick={() => setCustom({ wallpaper: w.id as Wallpaper })}
-                className={`group relative aspect-video rounded-md overflow-hidden border ${custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
+                onClick={() => { setCustomWallpaper(null); setCustom({ wallpaper: w.id as Wallpaper }); }}
+                className={`group relative aspect-video rounded-md overflow-hidden border ${!getCustomWallpaper() && custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
               >
                 <div className={`absolute inset-0 bitos-${w.id === "none" ? "none" : w.id}`} />
                 <div className="absolute inset-x-0 bottom-0 bg-background/80 text-xs px-2 py-1 font-mono">{w.label}</div>
               </button>
             ))}
           </div>
+          <WallpaperUpload />
         </RetroWindow>
 
         <RetroWindow title="appearance.accent">
