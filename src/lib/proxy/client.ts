@@ -2,11 +2,15 @@
  * Frontend SDK for the BitOS proxy.
  * Always call the proxy — never hit upstream providers directly from app code.
  */
+import { Capacitor } from "@capacitor/core";
 
-const ORIGIN =
-  typeof window !== "undefined" ? window.location.origin : "";
+const BACKEND_URL = "https://bitos-backend.lovable.app";
 
-const BASE = `${ORIGIN}/api/public`;
+function getBase(): string {
+  if (typeof window === "undefined") return "";
+  const origin = Capacitor.isNativePlatform() ? BACKEND_URL : window.location.origin;
+  return `${origin}/api/public`;
+}
 
 async function withRetry<T>(fn: () => Promise<T>, opts: { tries?: number; baseMs?: number } = {}): Promise<T> {
   const tries = opts.tries ?? 3;
