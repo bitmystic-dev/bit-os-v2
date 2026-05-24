@@ -44,7 +44,7 @@ export async function deleteTrack(userId: string, track: Track) {
   await deleteDoc(doc(getFbDb(), "users", userId, "library", track.id));
   if (track.source === "upload") {
     try {
-      const sref = storageRef(getStorage(), `users/${userId}/music/${track.id}`);
+      const sref = storageRef(getFbStorage(), `users/${userId}/music/${track.id}`);
       await deleteObject(sref).catch(() => {});
     } catch {}
   }
@@ -59,7 +59,7 @@ export function uploadAudioTrack(
     const id = crypto.randomUUID();
     const safe = file.name.replace(/[^a-z0-9._-]/gi, "_");
     const path = `users/${userId}/music/${id}/${safe}`;
-    const ref = storageRef(getStorage(), path);
+    const ref = storageRef(getFbStorage(), path);
     const task = uploadBytesResumable(ref, file, { contentType: file.type || "audio/mpeg" });
     task.on(
       "state_changed",
