@@ -7,6 +7,7 @@ import { Capacitor } from "@capacitor/core";
 
 const SEEN_KEY = "bitos:lastSeenVersion";
 const SKIP_KEY = "bitos:skippedVersion";
+const BACKEND_URL = "https://bitos-backend.lovable.app";
 
 export type UpdateStatus =
   | { state: "idle" }
@@ -25,7 +26,10 @@ export async function getInstalledVersion(): Promise<string> {
     } catch {}
   }
   try {
-    const res = await fetch("/version.txt", { cache: "no-store" });
+    const versionUrl = Capacitor.isNativePlatform()
+      ? `${BACKEND_URL}/version.txt`
+      : "/version.txt";
+    const res = await fetch(versionUrl, { cache: "no-store" });
     return (await res.text()).trim().replace(/^v/i, "");
   } catch { return "0.0.0"; }
 }
