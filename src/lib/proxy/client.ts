@@ -62,7 +62,7 @@ export const proxy = {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const res = await fetch(`${BASE}/whats-new?url=${encodeURIComponent(url)}`, { signal: ctrl.signal });
+      const res = await fetch(`${getBase()}/whats-new?url=${encodeURIComponent(url)}`, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } finally { clearTimeout(t); }
