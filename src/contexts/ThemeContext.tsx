@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBitStore } from "@/lib/store";
 
-export type ThemeName = "light" | "dark" | "retro" | "cyber" | "hacker" | "cozy" | "sakura" | "midnight";
+export type ThemeName = "light" | "dark" | "retro" | "retromac" | "cyber" | "hacker" | "cozy" | "sakura" | "midnight";
 export type Wallpaper = "none" | "aurora" | "grid" | "stars" | "scanlines" | "mesh";
 
 export const THEMES: { id: ThemeName; label: string; swatch: string[] }[] = [
   { id: "light",    label: "Light",       swatch: ["#f7f5ee", "#6d4cf2", "#f4a261"] },
   { id: "dark",     label: "Dark",        swatch: ["#1a1530", "#b89aff", "#f4a261"] },
   { id: "retro",    label: "Windows 95",  swatch: ["#008080", "#c0c0c0", "#000080"] },
+  { id: "retromac", label: "Retro Mac",   swatch: ["#dedede", "#7a7a7a", "#3b3b3b"] },
   { id: "cyber",    label: "Cyberpunk",   swatch: ["#1a0b2e", "#ff2a9d", "#00f0ff"] },
   { id: "hacker",   label: "Hacker",      swatch: ["#0a1a0a", "#39ff14", "#80ff80"] },
   { id: "cozy",     label: "Cozy",        swatch: ["#efe2cf", "#8b5a3c", "#d99a5b"] },
@@ -45,7 +46,7 @@ type Ctx = {
 
 const ThemeContext = createContext<Ctx | null>(null);
 
-const THEME_CLASSES = ["dark", "theme-retro", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight"];
+const THEME_CLASSES = ["dark", "theme-retro", "theme-retromac", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight"];
 
 const DEFAULT_CUSTOM: Customization = {
   radius: 12,

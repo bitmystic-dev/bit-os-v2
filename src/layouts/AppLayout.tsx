@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { MobileNav } from "@/components/MobileNav";
 import { NotificationSync } from "@/components/NotificationSync";
+import { UpdateChecker } from "@/components/UpdateChecker";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -20,6 +21,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </div>
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <NotificationSync />
+      <UpdateChecker />
     </div>
   );
 }
