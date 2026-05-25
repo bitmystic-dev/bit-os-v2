@@ -31,7 +31,7 @@ function Reminders() {
   const toggle = useReminders((s) => s.toggle);
   const [editing, setEditing] = useState<Reminder | null>(null);
 
-  useEffect(() => { hydrate(user?.uid ?? null); }, [user?.uid, hydrate]);
+  useEffect(() => { hydrate(user?.id ?? null); }, [user?.id, hydrate]);
 
   const blank = (): Reminder => ({
     id: crypto.randomUUID(),
