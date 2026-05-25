@@ -4,6 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant retro (&:is(.theme-retro *));
+@custom-variant retromac (&:is(.theme-retromac *));
 @custom-variant cyber (&:is(.theme-cyber *));
 @custom-variant hacker (&:is(.theme-hacker *));
 @custom-variant cozy (&:is(.theme-cozy *));
