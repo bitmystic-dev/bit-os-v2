@@ -77,9 +77,9 @@ export async function openInBrowser(url: string) {
   try {
     const { Capacitor } = await import("@capacitor/core");
     if (Capacitor.isNativePlatform()) {
-      // Use dynamic require so missing optional plugin doesn't fail typecheck.
-      const mod: any = await (new Function("s", "return import(s)") as any)("@capacitor/browser").catch(() => null);
-      if (mod?.Browser) { await mod.Browser.open({ url }); return; }
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.open({ url });
+      return;
     }
   } catch {}
   window.open(url, "_blank", "noopener,noreferrer");
