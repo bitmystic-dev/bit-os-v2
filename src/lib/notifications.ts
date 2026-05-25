@@ -11,6 +11,8 @@ export type BitNotification = {
   title: string;
   body: string;
   at: Date;
+  /** Optional sound id ("tone-*", "custom:<url>", "silent") */
+  sound?: string;
 };
 
 export async function ensurePermission(): Promise<boolean> {
@@ -31,7 +33,6 @@ export async function ensurePermission(): Promise<boolean> {
   return res === "granted";
 }
 
-/** Hash a string into a 32-bit positive int — stable notification ids. */
 export function hashId(s: string): number {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
@@ -45,6 +46,11 @@ export async function schedule(n: BitNotification) {
   if (isNative()) {
     try {
       const { LocalNotifications } = await import("@capacitor/local-notifications");
+      // Native sound: bundled .wav placed under android/app/src/main/res/raw/<id>.wav.
+      // We pass the name only when not "silent"/custom — Android will fall back to default if missing.
+      const soundName = n.sound && n.sound.startsWith("tone-")
+        ? `${n.sound.replace(/-/g, "_")}.wav`
+        : undefined;
       await LocalNotifications.schedule({
         notifications: [{
           id: n.id,
@@ -52,12 +58,12 @@ export async function schedule(n: BitNotification) {
           body: n.body,
           schedule: { at: n.at, allowWhileIdle: true },
           smallIcon: "ic_stat_icon_config_sample",
+          sound: n.sound === "silent" ? undefined : soundName,
         }],
       });
     } catch (e) { console.warn("[notif] schedule failed", e); }
     return;
   }
-  // Web fallback — timeout-based, lost on reload (best effort).
   const delay = n.at.getTime() - Date.now();
   if (delay <= 0) return;
   setTimeout(() => { try { new Notification(n.title, { body: n.body }); } catch {} }, delay);
