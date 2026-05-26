@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "app.bitos.mobile",
   appName: "BitOS",
-  webDir: "dist",
+  webDir: "dist-android/client",
   backgroundColor: "#1a0b2e",
   android: {
     allowMixedContent: true,

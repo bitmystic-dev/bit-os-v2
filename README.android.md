@@ -1,38 +1,47 @@
 # BitOS — Android (Capacitor) build
 
-This project is wired for Capacitor. The web app and the Android shell share the same codebase.
+The Android shell is a Capacitor wrapper around a **static SPA** export of
+the BitOS web app. The default web build still ships as a Cloudflare Worker
+(SSR) — Android uses a separate config that emits plain `index.html` +
+`assets/*` so Capacitor's WebView can load it directly.
 
-## One-time setup (your machine)
+## Build outputs
 
-Requires Node + JDK 17 + Android Studio (with an SDK platform installed).
+| Target  | Command            | Output                              |
+| ------- | ------------------ | ----------------------------------- |
+| Web/SSR | `bun run build`    | `dist/` (Cloudflare Worker bundle)  |
+| Android | `bun run build:android` | `dist-android/client/` (SPA: `index.html` + `assets/`) |
+
+`capacitor.config.ts` `webDir` points to `dist-android/client`.
+
+## One-time setup
+
+Requires Node + JDK 17 + Android Studio.
 
 ```bash
 bun install
-bun run build              # produces dist/
-npx cap add android        # creates the ./android native project (first time only)
-npx cap sync android       # copies dist/ into the native project
-npx cap open android       # opens Android Studio — Build > Build APK
+bun run build:android      # produces dist-android/client/index.html + assets/
+npx cap add android        # first time only
+npx cap sync android
+npx cap open android       # Build > Build APK
 ```
 
 ## Day-to-day
 
-After any code change:
-
 ```bash
-bun run build && npx cap sync android
+bun run android:sync       # build:android + cap sync android
+# or
+bun run android:open       # build + sync + open Android Studio
 ```
 
-Then hit ▶️ in Android Studio to run on a device/emulator.
+## How the SPA build works
 
-## What works on device
+`vite.config.android.ts`:
+- Disables the Cloudflare Workers plugin (no `dist/server` split).
+- Enables TanStack Start's SPA mode (`spa.enabled = true`) which prerenders
+  `/` into a single `index.html` shell. All other routes resolve client-side
+  via the TanStack Router, so deep links and refreshes work inside Capacitor.
+- Outputs to `dist-android/` (kept separate from the web `dist/`).
 
-- Splash screen, status bar, safe-area insets
-- Hardware back button → router back / exit
-- Local notifications (`@capacitor/local-notifications`) for upcoming events and due tasks. The first scheduled notification triggers the OS permission prompt.
-- Keyboard insets (input fields lift above the keyboard)
-- Firebase auth + Firestore sync (habits live under `users/{uid}/habits/{habitId}`)
-
-## App identity
-
-Edit `capacitor.config.ts` to change `appId` / `appName` before your first `cap add android`.
-Drop your launcher icon and splash into `android/app/src/main/res/` after the native project is generated (or use `@capacitor/assets`).
+Firebase auth, Firestore sync, themes, reminders, notifications, and every
+existing BitOS feature run unchanged — only the build target differs.
