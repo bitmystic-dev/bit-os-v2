@@ -589,11 +589,96 @@ body {
   opacity: 0.55;
 }
 
+/* New retro/cyber patterns */
+.bitos-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 18%, transparent) 1.2px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
+}
+.bitos-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 0,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+.bitos-circuit {
+  background-color: transparent;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px),
+    radial-gradient(circle, color-mix(in oklab, var(--accent) 40%, transparent) 2px, transparent 3px);
+  background-size: 60px 60px, 60px 60px, 60px 60px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 95%);
+}
+.bitos-hex {
+  --hc: color-mix(in oklab, var(--foreground) 10%, transparent);
+  background-image:
+    linear-gradient(30deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(150deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(30deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(150deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%);
+  background-size: 32px 56px;
+  background-position: 0 0, 0 0, 16px 28px, 16px 28px;
+}
+.bitos-crt {
+  background:
+    radial-gradient(ellipse at center, transparent 55%, oklch(0 0 0 / 0.45) 100%),
+    repeating-linear-gradient(0deg, oklch(0 0 0 / 0.18) 0, oklch(0 0 0 / 0.18) 1px, transparent 1px, transparent 3px);
+}
+.bitos-matrix {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 25%, transparent) 0,
+    color-mix(in oklab, var(--primary) 25%, transparent) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  mask-image: linear-gradient(180deg, black 0%, transparent 100%);
+  opacity: 0.5;
+  animation: bitos-matrix-fall 8s linear infinite;
+}
+@keyframes bitos-matrix-fall {
+  0% { background-position-y: 0; }
+  100% { background-position-y: 28px; }
+}
+.bitos-waves {
+  background:
+    repeating-radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--primary) 18%, transparent) 0 1px, transparent 1px 28px),
+    repeating-radial-gradient(circle at 80% 70%, color-mix(in oklab, var(--accent) 18%, transparent) 0 1px, transparent 1px 36px);
+  opacity: 0.7;
+}
+.bitos-noise {
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 1px;
+  opacity: 0.35;
+}
+
 /* ===== Window opacity & blur tokens ===== */
 .bitos-window {
-  background-color: color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent);
+  background-color: var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent));
   backdrop-filter: blur(var(--bitos-blur, 8px));
+  border-color: var(--c-widget-border, var(--color-border));
 }
+
+/* ===== Per-section color overrides (opt-in via CSS vars) ===== */
+.bitos-section-topbar { background-color: var(--c-topbar, var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent))); }
+.bitos-section-sidebar { background-color: var(--c-sidebar, var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent))); }
+.bitos-titlebar { background: var(--c-widget-title, linear-gradient(90deg, var(--color-titlebar), color-mix(in oklab, var(--color-titlebar) 70%, var(--glow)))); }
+.bitos-btn { background: var(--c-button, var(--color-secondary)); }
+.bitos-btn:hover { background: var(--c-hover, color-mix(in oklab, var(--color-primary) 18%, var(--color-secondary))); }
+*:focus-visible { outline-color: var(--c-focus, var(--ring)); }
+::-webkit-scrollbar-thumb { background: var(--c-scrollbar, color-mix(in oklab, var(--primary) 50%, transparent)); border-radius: 9999px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 
 /* ===== React Grid Layout overrides ===== */
 .bitos-rgl .react-grid-item {
