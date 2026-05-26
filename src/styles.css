@@ -797,17 +797,17 @@ body {
 }
 
 html, body {
-  /* prevent rubber-band scroll / overscroll on Android */
-  overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Allow body to be THE scroll container (reference repo pattern).
+   Do NOT add safe-area padding to body — it gets applied on AppLayout
+   wrapper instead, otherwise it stacks with per-component offsets and
+   pushes content off-screen on Android. */
 
-body {
-  padding-top: var(--safe-top);
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
-  padding-bottom: max(var(--safe-bottom), var(--keyboard-height));
-}
+/* Safe-area utility classes (reference repo pattern) */
+.bitos-safe-top    { padding-top: var(--safe-top); }
+.bitos-safe-bottom { padding-bottom: max(var(--safe-bottom), var(--keyboard-height)); }
+.bitos-safe-x      { padding-left: var(--safe-left); padding-right: var(--safe-right); }
 
 /* Bigger touch targets on coarse pointers (touch devices) */
 @media (pointer: coarse) {
@@ -815,7 +815,9 @@ body {
   button, a { touch-action: manipulation; }
 }
 
-/* Prevent horizontal scroll bleeding on small viewports */
+/* Prevent horizontal scroll bleeding on small viewports — but only on
+   body/#root. Putting overflow-x:hidden on <html> breaks position:sticky
+   on Android Chrome. */
 @media (max-width: 768px) {
-  html, body, #root { max-width: 100vw; overflow-x: hidden; }
+  body, #root { max-width: 100vw; overflow-x: hidden; }
 }
