@@ -114,10 +114,6 @@ export async function signIn(
   }
 }
 
-export async function signOut() {
-  try { await fbSignOut(getFbAuth()); } catch {}
-  cacheUser(null);
-}
 
 export async function signOut() {
   try { await fbSignOut(getFbAuth()); } catch {}
