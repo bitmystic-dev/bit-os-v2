@@ -29,7 +29,8 @@ export default defineConfig({
     },
   },
   vite: {
-    base: "./",
+    // Capacitor 8 serves the web bundle over http://localhost (not file://),
+    // so absolute root paths work — no need for base: "./".
     build: {
       outDir: "dist-android",
       emptyOutDir: true,
