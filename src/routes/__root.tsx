@@ -6,6 +6,8 @@ import {
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { WallpaperBackground } from "@/components/WallpaperBackground";
+import { SplashScreen } from "@/components/SplashScreen";
+import { useAuth } from "@/contexts/AuthContext";
 
 function NotFoundComponent() {
   return (
@@ -75,9 +77,15 @@ function RootComponent() {
         <AuthProvider>
           <HeadContent />
           <WallpaperBackground />
+          <SplashGate />
           <Outlet />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function SplashGate() {
+  const { loading } = useAuth();
+  return <SplashScreen visible={loading} />;
 }

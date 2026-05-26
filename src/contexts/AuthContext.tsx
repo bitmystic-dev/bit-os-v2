@@ -20,11 +20,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initial = getSession();
     setUser(initial);
     useBitStore.getState().hydrate(initial?.id ?? null);
-    setLoading(false);
-    return onAuthChange((u) => {
+    // Give Firebase/theme a brief beat to initialize before hiding the splash.
+    const t = setTimeout(() => setLoading(false), 350);
+    const unsub = onAuthChange((u) => {
       setUser(u);
       useBitStore.getState().hydrate(u?.id ?? null);
     });
+    return () => { clearTimeout(t); unsub(); };
   }, []);
 
   return (
