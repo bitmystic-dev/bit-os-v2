@@ -5,7 +5,6 @@ import { HabitsWidget } from "@/widgets/HabitsWidget";
 import { QuoteWidget } from "@/widgets/QuoteWidget";
 import { StatsWidget } from "@/widgets/StatsWidget";
 import { NotesWidget } from "@/widgets/NotesWidget";
-import { MusicWidget } from "@/widgets/MusicWidget";
 import { ScheduleWidget } from "@/widgets/ScheduleWidget";
 
 export function DashboardGrid() {
@@ -27,7 +26,6 @@ export function DashboardGrid() {
         <TasksWidget readOnly />
         <ScheduleWidget />
         <HabitsWidget />
-        <MusicWidget />
         <NotesWidget />
       </div>
     </div>

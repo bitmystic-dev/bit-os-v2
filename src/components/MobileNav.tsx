@@ -29,9 +29,10 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
           <motion.aside
             initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed top-0 left-0 bottom-0 z-[210] w-[80vw] max-w-[300px] bitos-window m-2 md:hidden flex flex-col overflow-hidden"
+            className="fixed top-0 left-0 bottom-0 z-[210] w-[80vw] max-w-[300px] bitos-window bitos-section-sidebar m-2 md:hidden flex flex-col overflow-hidden"
+            style={{ marginTop: "max(0.5rem, var(--safe-top))", marginBottom: "max(0.5rem, var(--safe-bottom))" }}
           >
-            <div className="bitos-titlebar">
+            <div className="bitos-titlebar shrink-0">
               <span className="text-sm tracking-widest truncate">BitOS://menu</span>
               <button onClick={onClose} aria-label="Close" className="shrink-0"><X className="h-4 w-4" /></button>
             </div>
