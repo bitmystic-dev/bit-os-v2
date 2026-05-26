@@ -13,7 +13,7 @@ function Inspiration() {
       <ComingSoon
         moduleName="inspiration.muse"
         tagline="curated feed — coming soon"
-        blurb="A hand-tuned stream of art, reads, music and code to fuel your next project."
+        blurb="A hand-tuned stream of art, reads, and code to fuel your next project."
         features={[
           { name: "Feed", desc: "Daily drops across art, code, and writing." },
           { name: "Save", desc: "Pin items to your personal vault." },
