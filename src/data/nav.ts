@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarCheck, Activity, BookOpen, FolderKanban,
-  Code2, Sparkles, Settings as SettingsIcon, Bell,
+  Code2, Sparkles, Settings as SettingsIcon, Bell, UserCog,
 } from "lucide-react";
 
 export type NavItem = {
@@ -21,4 +21,5 @@ export const NAV: NavItem[] = [
   { to: "/code",        label: "Code",        icon: Code2,           hint: "workspace" },
   { to: "/inspiration", label: "Inspiration", icon: Sparkles,        hint: "muse", soon: true },
   { to: "/settings",    label: "Settings",    icon: SettingsIcon,    hint: "config.sys" },
+  { to: "/account",     label: "Account",     icon: UserCog,         hint: "credentials" },
 ];

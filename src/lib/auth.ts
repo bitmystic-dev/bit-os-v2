@@ -7,14 +7,20 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   setPersistence,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
+  updateEmail,
+  updatePassword,
   updateProfile,
   type User,
 } from "firebase/auth";
-import { getFbAuth } from "./firebase";
+import { collection, deleteDoc, doc, getDocs } from "firebase/firestore";
+import { getFbAuth, getFbDb } from "./firebase";
 
 export type BitUser = {
   id: string;
@@ -108,8 +114,92 @@ export async function signIn(
   }
 }
 
+
 export async function signOut() {
   try { await fbSignOut(getFbAuth()); } catch {}
+  cacheUser(null);
+}
+
+/* ============================================================
+   Account management — display name, email, password, delete.
+   Email/password/delete require recent reauthentication.
+   ============================================================ */
+
+async function reauth(password: string) {
+  const u = getFbAuth().currentUser;
+  if (!u || !u.email) throw new Error("Not signed in");
+  try {
+    const cred = EmailAuthProvider.credential(u.email, password);
+    await reauthenticateWithCredential(u, cred);
+  } catch (e: any) {
+    throw new Error(prettyAuthError(e?.code) || "Incorrect current password");
+  }
+}
+
+export async function updateDisplayName(displayName: string): Promise<BitUser> {
+  const u = getFbAuth().currentUser;
+  if (!u) throw new Error("Not signed in");
+  const name = displayName.trim();
+  if (!name) throw new Error("Display name cannot be empty");
+  if (name.length > 60) throw new Error("Display name too long");
+  try {
+    await updateProfile(u, { displayName: name });
+  } catch (e: any) {
+    throw new Error(e?.message || "Failed to update name");
+  }
+  const mapped = toBitUser({ ...u, displayName: name } as User);
+  cacheUser(mapped);
+  return mapped;
+}
+
+export async function updateEmailAddress(newEmail: string, currentPassword: string): Promise<BitUser> {
+  const u = getFbAuth().currentUser;
+  if (!u) throw new Error("Not signed in");
+  const next = newEmail.trim().toLowerCase();
+  if (!next || !/^\S+@\S+\.\S+$/.test(next)) throw new Error("Invalid email");
+  await reauth(currentPassword);
+  try {
+    await updateEmail(u, next);
+  } catch (e: any) {
+    throw new Error(prettyAuthError(e?.code) || e?.message || "Failed to update email");
+  }
+  const mapped = toBitUser({ ...u, email: next } as User);
+  cacheUser(mapped);
+  return mapped;
+}
+
+export async function updatePasswordWith(currentPassword: string, newPassword: string) {
+  const u = getFbAuth().currentUser;
+  if (!u) throw new Error("Not signed in");
+  if (newPassword.length < 6) throw new Error("Password must be at least 6 characters");
+  if (newPassword === currentPassword) throw new Error("New password must be different");
+  await reauth(currentPassword);
+  try {
+    await updatePassword(u, newPassword);
+  } catch (e: any) {
+    throw new Error(prettyAuthError(e?.code) || e?.message || "Failed to update password");
+  }
+}
+
+/** Best-effort wipe of user Firestore data, then delete the auth account. */
+export async function deleteAccount(currentPassword: string) {
+  const u = getFbAuth().currentUser;
+  if (!u) throw new Error("Not signed in");
+  await reauth(currentPassword);
+  const uid = u.uid;
+  const db = getFbDb();
+  // Known subcollections — extend here if new ones are added.
+  const subs = ["habits", "reminders", "notes", "sessions"];
+  for (const sub of subs) {
+    try {
+      const snap = await getDocs(collection(db, "users", uid, sub));
+      await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
+    } catch { /* ignore missing collections */ }
+  }
+  try { await deleteDoc(doc(db, "users", uid)); } catch {}
+  try { await deleteUser(u); } catch (e: any) {
+    throw new Error(prettyAuthError(e?.code) || e?.message || "Failed to delete account");
+  }
   cacheUser(null);
 }
 
