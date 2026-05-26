@@ -19,10 +19,9 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "hidden md:flex flex-col bitos-window bitos-section-sidebar m-3 mr-0 sticky top-3 h-[calc(100vh-1.5rem)] transition-[width] duration-300 overflow-hidden",
+        "hidden md:flex flex-col bitos-window bitos-section-sidebar m-3 mr-0 sticky top-3 h-[calc(100vh-1.5rem)] transition-[width] duration-300 min-h-0",
         collapsed ? "w-[72px]" : "w-[240px]"
       )}
-      style={{ marginTop: "max(0.75rem, var(--safe-top))" }}
     >
       {/* TITLEBAR / BRAND */}
       <div className="bitos-titlebar shrink-0">
