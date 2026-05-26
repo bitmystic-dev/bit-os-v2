@@ -1,10 +1,17 @@
 /**
  * BitOS shared data store — Firestore-backed, real-time per user.
- * users/{uid} holds {tasks, habits, events, notes, settings, projects}.
+ * users/{uid} holds shared widgets; habits and Kanban use realtime subcollections.
  */
 import { create } from "zustand";
 import {
-  collection, deleteDoc, doc, onSnapshot, setDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  onSnapshot,
+  orderBy,
+  query,
+  setDoc,
   type Unsubscribe,
 } from "firebase/firestore";
 import { getFbDb } from "./firebase";
@@ -24,6 +31,7 @@ export type Task = {
   completedAt?: number;
 };
 
+// ── Habit uses name + history (old schema) ────────────────────────────────────
 export type Habit = {
   id: string;
   name: string;
@@ -66,6 +74,7 @@ export type Project = {
   description?: string;
   color?: string;
   createdAt: number;
+  updatedAt?: number;
   boards: KanbanBoard[];
 };
 
@@ -94,6 +103,7 @@ type State = Data & {
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
 
+  // ── Habit actions (old signatures) ──────────────────────────────────────────
   addHabit: (name: string, color?: string) => Habit;
   deleteHabit: (id: string) => void;
   toggleHabitDay: (id: string, isoDate: string) => void;
@@ -106,7 +116,7 @@ type State = Data & {
   saveSettings: (s: BitSettings) => void;
 
   // projects / kanban
-  addProject: (p: Omit<Project, "id" | "createdAt" | "boards">) => Project;
+  addProject: (p: Omit<Project, "id" | "createdAt" | "updatedAt" | "boards">) => Promise<Project>;
   updateProject: (id: string, patch: Partial<Project>) => void;
   deleteProject: (id: string) => void;
   addBoard: (projectId: string, title: string) => KanbanBoard | null;
@@ -122,34 +132,81 @@ type State = Data & {
 };
 
 const EMPTY: Data = { tasks: [], habits: [], events: [], notes: "", projects: [], settings: {} };
+type RootData = Pick<Data, "tasks" | "events" | "notes" | "settings">;
 
-let unsubMain: Unsubscribe | null = null;
-let unsubHabits: Unsubscribe | null = null;
+let unsubs: Unsubscribe[] = [];
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let skipNextSnapshot = false;
 
 function userDoc(uid: string) { return doc(getFbDb(), "users", uid); }
-function habitsCol(uid: string) { return collection(getFbDb(), "users", uid, "habits"); }
 function habitDoc(uid: string, hid: string) { return doc(getFbDb(), "users", uid, "habits", hid); }
+function habitsCol(uid: string) { return collection(getFbDb(), "users", uid, "habits"); }
+function kanbanBoardDoc(uid: string, boardId: string) { return doc(getFbDb(), "users", uid, "kanbanBoards", boardId); }
+function kanbanBoardsCol(uid: string) { return collection(getFbDb(), "users", uid, "kanbanBoards"); }
 
-/** Persist a single habit doc immediately (no debounce). */
+// ── Habit Firestore helpers (old pattern — fire-and-forget, no pending set) ───
 function writeHabit(uid: string, h: Habit) {
-  setDoc(habitDoc(uid, h.id), { ...h, updatedAt: Date.now() }, { merge: true })
+  // Spread then delete undefined color so Firestore never sees undefined.
+  const data: any = { ...h, updatedAt: Date.now() };
+  if (data.color === undefined) delete data.color;
+  setDoc(habitDoc(uid, h.id), data, { merge: true })
     .catch((e) => console.error("[bitos] habit save failed", e));
 }
 function removeHabit(uid: string, id: string) {
   deleteDoc(habitDoc(uid, id)).catch((e) => console.error("[bitos] habit delete failed", e));
 }
 
-function scheduleSave(uid: string, data: Omit<Data, "habits">) {
+let pendingUid: string | null = null;
+let pendingData: RootData | null = null;
+
+async function flushNow() {
+  if (!pendingUid || !pendingData) return;
+  const uid = pendingUid, data = pendingData;
+  pendingUid = null; pendingData = null;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  skipNextSnapshot = true;
+  try {
+    await setDoc(userDoc(uid), { ...data, updatedAt: Date.now() }, { merge: true });
+  } catch (e) { console.error("[bitos] firestore save failed", e); }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => { void flushNow(); });
+  window.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushNow();
+  });
+}
+
+function scheduleSave(uid: string, data: RootData) {
   if (typeof window === "undefined") return;
+  pendingUid = uid;
+  pendingData = data;
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    skipNextSnapshot = true;
-    setDoc(userDoc(uid), { ...data, updatedAt: Date.now() }, { merge: true }).catch((e) =>
-      console.error("[bitos] firestore save failed", e),
-    );
-  }, 250);
+  saveTimer = setTimeout(() => { void flushNow(); }, 120);
+}
+
+function cleanupListeners() {
+  for (const unsub of unsubs) {
+    try { unsub(); } catch {}
+  }
+  unsubs = [];
+}
+
+function normalizeProject(id: string, raw: any): Project {
+  const now = Date.now();
+  return {
+    id: raw?.id || id,
+    title: raw?.title || "untitled",
+    description: raw?.description,
+    color: raw?.color,
+    createdAt: typeof raw?.createdAt === "number" ? raw.createdAt : now,
+    updatedAt: typeof raw?.updatedAt === "number" ? raw.updatedAt : now,
+    boards: Array.isArray(raw?.boards) && raw.boards.length ? raw.boards : [defaultBoard()],
+  };
+}
+
+function stripUndefined<T extends Record<string, any>>(value: T): T {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 }
 
 export const useBitStore = create<State>((set, get) => {
@@ -158,13 +215,27 @@ export const useBitStore = create<State>((set, get) => {
     if (!s.userId) return;
     scheduleSave(s.userId, {
       tasks: s.tasks, events: s.events,
-      notes: s.notes, projects: s.projects, settings: s.settings,
+      notes: s.notes, settings: s.settings,
     });
   };
 
+  const saveProject = async (project: Project) => {
+    const uid = get().userId;
+    if (!uid) return;
+    try {
+      await setDoc(kanbanBoardDoc(uid, project.id), { ...project, updatedAt: Date.now() }, { merge: true });
+    } catch (e) { console.error("[bitos] kanban save failed", e); }
+  };
   const mutateProject = (projectId: string, fn: (p: Project) => Project) => {
-    set((s) => ({ projects: s.projects.map((p) => (p.id === projectId ? fn(p) : p)) }));
-    persist();
+    let nextProject: Project | null = null;
+    set((s) => ({
+      projects: s.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        nextProject = { ...fn(p), updatedAt: Date.now() };
+        return nextProject;
+      }),
+    }));
+    if (nextProject) void saveProject(nextProject);
   };
   const mutateBoard = (projectId: string, boardId: string, fn: (b: KanbanBoard) => KanbanBoard) =>
     mutateProject(projectId, (p) => ({ ...p, boards: p.boards.map((b) => (b.id === boardId ? fn(b) : b)) }));
@@ -176,29 +247,24 @@ export const useBitStore = create<State>((set, get) => {
     ...EMPTY,
 
     hydrate: (userId) => {
-      if (unsubMain) { try { unsubMain(); } catch {} unsubMain = null; }
-      if (unsubHabits) { try { unsubHabits(); } catch {} unsubHabits = null; }
-      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      cleanupListeners();
+      void flushNow();
       if (!userId || typeof window === "undefined") {
         set({ userId: null, syncing: false, loaded: false, ...EMPTY });
         return;
       }
-      set({ userId, syncing: true, loaded: false, ...EMPTY });
-      unsubMain = onSnapshot(
+      set({ userId, syncing: true, loaded: false, habits: [], projects: [] });
+
+      // ── Root doc (tasks, events, notes, settings) ──────────────────────
+      const rootUnsub = onSnapshot(
         userDoc(userId),
         (snap) => {
           if (skipNextSnapshot) { skipNextSnapshot = false; set({ syncing: false, loaded: true }); return; }
-          const d = snap.data() as Partial<Data> | undefined;
-          // One-time migration: move legacy habits[] field into subcollection.
-          if (d?.habits && Array.isArray(d.habits) && d.habits.length) {
-            d.habits.forEach((h) => writeHabit(userId, h));
-            setDoc(userDoc(userId), { habits: [] }, { merge: true }).catch(() => {});
-          }
+          const d = snap.data() as Partial<RootData> | undefined;
           set({
             tasks: d?.tasks ?? [],
             events: d?.events ?? [],
             notes: d?.notes ?? "",
-            projects: d?.projects ?? [],
             settings: d?.settings ?? {},
             syncing: false,
             loaded: true,
@@ -207,18 +273,64 @@ export const useBitStore = create<State>((set, get) => {
         },
         (err) => { console.error("[bitos] firestore subscribe failed", err); set({ syncing: false, loaded: true }); },
       );
-      unsubHabits = onSnapshot(
+
+      // ── Habits subcollection (old pattern — trust snapshot directly) ───
+      const habitsUnsub = onSnapshot(
         habitsCol(userId),
-        (snap) => {
-          const habits: Habit[] = snap.docs.map((d) => d.data() as Habit)
-            .filter((h) => h && h.id)
-            .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
-          set({ habits });
+        async (snap) => {
+          if (snap.docs.length > 0) {
+            const habits: Habit[] = snap.docs
+              .map((d) => d.data() as Habit)
+              .filter((h) => h && h.id)
+              .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+            set({ habits });
+            return;
+          }
+          // Legacy migration: habits stored in root doc array
+          const legacy = (await getDoc(userDoc(userId))).data()?.habits as unknown[] | undefined;
+          if (Array.isArray(legacy) && legacy.length) {
+            const migrated: Habit[] = legacy
+              .filter((h: any) => h && h.id)
+              .map((h: any) => ({
+                id: h.id,
+                name: h.name || h.title || "untitled",
+                color: h.color,
+                createdAt: typeof h.createdAt === "number" ? h.createdAt : Date.now(),
+                history: h.history && typeof h.history === "object" ? h.history : {},
+              }));
+            set({ habits: migrated });
+            migrated.forEach((h) => writeHabit(userId, h));
+          } else {
+            set({ habits: [] });
+          }
         },
         (err) => console.error("[bitos] habits subscribe failed", err),
       );
+
+      // ── Kanban boards subcollection ────────────────────────────────────
+      const boardsUnsub = onSnapshot(
+        query(kanbanBoardsCol(userId), orderBy("createdAt", "desc")),
+        async (snap) => {
+          const fromSubcollection = snap.docs.map((d) => normalizeProject(d.id, d.data()));
+          if (fromSubcollection.length) {
+            set({ projects: fromSubcollection });
+            return;
+          }
+          const legacy = (await getDoc(userDoc(userId))).data()?.projects as Project[] | undefined;
+          if (Array.isArray(legacy) && legacy.length) {
+            set({ projects: legacy.map((p) => normalizeProject(p.id, p)) });
+            void Promise.all(legacy.map((p) => setDoc(kanbanBoardDoc(userId, p.id), normalizeProject(p.id, p), { merge: true })));
+          } else {
+            set({ projects: [] });
+          }
+        },
+        (err) => console.error("[bitos] kanban subscribe failed", err),
+      );
+
+      unsubs = [rootUnsub, habitsUnsub, boardsUnsub];
     },
 
+    // ── Tasks ─────────────────────────────────────────────────────────────
     addTask: (t) => {
       const task: Task = { id: crypto.randomUUID(), createdAt: Date.now(), status: t.status ?? "todo", ...t };
       set((s) => ({ tasks: [task, ...s.tasks] })); persist(); return task;
@@ -238,16 +350,27 @@ export const useBitStore = create<State>((set, get) => {
       persist();
     },
 
+    // ── Habits (old implementation) ────────────────────────────────────────
     addHabit: (name, color) => {
-      const habit: Habit = { id: crypto.randomUUID(), name: name.trim() || "untitled", color, createdAt: Date.now(), history: {} };
+      const habit: Habit = {
+        id: crypto.randomUUID(),
+        name: name.trim() || "untitled",
+        color,
+        createdAt: Date.now(),
+        history: {},
+      };
       set((s) => ({ habits: [...s.habits, habit] }));
-      const uid = get().userId; if (uid) writeHabit(uid, habit);
+      const uid = get().userId;
+      if (uid) writeHabit(uid, habit);
       return habit;
     },
+
     deleteHabit: (id) => {
       set((s) => ({ habits: s.habits.filter((h) => h.id !== id) }));
-      const uid = get().userId; if (uid) removeHabit(uid, id);
+      const uid = get().userId;
+      if (uid) removeHabit(uid, id);
     },
+
     toggleHabitDay: (id, isoDate) => {
       let updated: Habit | undefined;
       set((s) => ({
@@ -257,9 +380,11 @@ export const useBitStore = create<State>((set, get) => {
           return updated;
         }),
       }));
-      const uid = get().userId; if (uid && updated) writeHabit(uid, updated);
+      const uid = get().userId;
+      if (uid && updated) writeHabit(uid, updated);
     },
 
+    // ── Events ────────────────────────────────────────────────────────────
     addEvent: (e) => {
       const ev: PlannerEvent = { id: crypto.randomUUID(), ...e };
       set((s) => ({ events: [...s.events, ev] })); persist(); return ev;
@@ -270,12 +395,21 @@ export const useBitStore = create<State>((set, get) => {
 
     saveSettings: (s) => { set((st) => ({ settings: { ...st.settings, ...s } })); persist(); },
 
-    addProject: (p) => {
-      const project: Project = { id: crypto.randomUUID(), createdAt: Date.now(), boards: [defaultBoard()], ...p };
-      set((s) => ({ projects: [project, ...s.projects] })); persist(); return project;
+    // ── Projects / Kanban ─────────────────────────────────────────────────
+    addProject: async (p) => {
+      const uid = get().userId;
+      if (!uid) throw new Error("Sign in required");
+      const now = Date.now();
+      const project: Project = { id: crypto.randomUUID(), createdAt: now, updatedAt: now, boards: [defaultBoard()], ...p };
+      await setDoc(kanbanBoardDoc(uid, project.id), stripUndefined(project));
+      return project;
     },
     updateProject: (id, patch) => mutateProject(id, (p) => ({ ...p, ...patch })),
-    deleteProject: (id) => { set((s) => ({ projects: s.projects.filter((p) => p.id !== id) })); persist(); },
+    deleteProject: (id) => {
+      const uid = get().userId;
+      if (!uid) return;
+      void deleteDoc(kanbanBoardDoc(uid, id));
+    },
 
     addBoard: (projectId, title) => {
       const board = { ...defaultBoard(), title: title.trim() || "board" };
@@ -355,7 +489,7 @@ function defaultBoard(): KanbanBoard {
   };
 }
 
-// ---------- helpers ----------
+// ── helpers ───────────────────────────────────────────────────────────────────
 export function toISODate(d = new Date()): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -376,7 +510,10 @@ export function visibleTasks(all: Task[]): Task[] {
 export function habitStreak(h: Habit): number {
   let streak = 0;
   const today = new Date();
-  for (let i = 0; i < 365; i++) {
+  // If today is already done start counting from today, otherwise from yesterday
+  // so a streak doesn't break just because the user hasn't checked in yet today.
+  const startOffset = h.history[toISODate(today)] ? 0 : 1;
+  for (let i = startOffset; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     if (h.history[toISODate(d)]) streak++;
