@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import RGL, { Responsive, WidthProvider, type Layout } from "react-grid-layout";
+import { Responsive, WidthProvider, type Layout, type Layouts } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-
-type Layouts = { [breakpoint: string]: Layout[] };
-void RGL;
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useBitStore } from "@/lib/store";
