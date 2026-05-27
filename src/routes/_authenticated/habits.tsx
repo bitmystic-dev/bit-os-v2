@@ -3,6 +3,7 @@ import { PageShell } from "@/components/PageShell";
 import { HabitsWidget } from "@/widgets/HabitsWidget";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useBitStore, habitStreak, toISODate } from "@/lib/store";
+import { useBitSys, levelFromXp, rankFromXp, xpForLevel } from "@/lib/bitsys";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   component: Habits,
