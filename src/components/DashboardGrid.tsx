@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Responsive, WidthProvider, type Layout, type Layouts } from "react-grid-layout";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import RGL, { Responsive, WidthProvider, type Layout } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
+
+type Layouts = { [breakpoint: string]: Layout[] };
+void RGL;
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useBitStore } from "@/lib/store";
@@ -18,8 +21,7 @@ const ResponsiveGrid = WidthProvider(Responsive);
 
 type WidgetDef = {
   id: string;
-  render: () => JSX.Element;
-  // default w/h per breakpoint baseline (lg=12 cols)
+  render: () => ReactElement;
   defaults: { w: number; h: number; minW: number; minH: number };
 };
 
@@ -68,8 +70,8 @@ function mergeLayouts(saved: Partial<Layouts> | undefined): Layouts {
   for (const bp of Object.keys(base) as (keyof Layouts)[]) {
     const savedBp = saved[bp];
     if (!Array.isArray(savedBp)) continue;
-    const byId = new Map(savedBp.map((l) => [l.i, l]));
-    out[bp] = base[bp].map((l) => {
+    const byId = new Map<string, Layout>(savedBp.map((l: Layout) => [l.i, l]));
+    out[bp] = base[bp].map((l: Layout) => {
       const s = byId.get(l.i);
       return s ? { ...l, x: s.x, y: s.y, w: s.w, h: s.h } : l;
     });
