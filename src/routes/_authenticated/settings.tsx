@@ -74,7 +74,7 @@ function Settings() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <RetroWindow title="appearance.themes">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {THEMES.map((t) => (
+            {THEMES.filter((t) => !t.hidden || useBitSysDiscoveredExecutive()).map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id as ThemeName)}
