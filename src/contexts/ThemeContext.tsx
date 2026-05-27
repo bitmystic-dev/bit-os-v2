@@ -65,7 +65,7 @@ type Ctx = {
 
 const ThemeContext = createContext<Ctx | null>(null);
 
-const THEME_CLASSES = ["dark", "theme-retro", "theme-retromac", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight"];
+const THEME_CLASSES = ["dark", "theme-retro", "theme-retromac", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight", "theme-executive"];
 
 const DEFAULT_CUSTOM: Customization = {
   radius: 12,
