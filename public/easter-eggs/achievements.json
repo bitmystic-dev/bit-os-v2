@@ -1,0 +1,18 @@
+{
+  "achievements": [
+    { "id": "first_boot",            "title": "First Boot",            "desc": "Sign in to BitOS",                  "hidden": false, "xp": 25 },
+    { "id": "discover_achievements", "title": "Curiosity Killed Cat",  "desc": "Discover the achievements.sys",     "hidden": true,  "xp": 100 },
+    { "id": "discover_logs",         "title": "Audit Trail",           "desc": "Discover system logs viewer",       "hidden": true,  "xp": 75 },
+    { "id": "unlock_executive",      "title": "Suit & Tie",            "desc": "Unlock the Executive theme",        "hidden": true,  "xp": 250 },
+    { "id": "habit_5",               "title": "Operator",              "desc": "Complete 5 habit days",             "hidden": false, "xp": 50 },
+    { "id": "habit_25",              "title": "Architect",             "desc": "Complete 25 habit days",            "hidden": false, "xp": 150 },
+    { "id": "habit_100",             "title": "Executive",             "desc": "Complete 100 habit days",           "hidden": false, "xp": 500 },
+    { "id": "streak_7",              "title": "One Week Strong",       "desc": "Reach a 7-day streak",              "hidden": false, "xp": 75 },
+    { "id": "streak_30",             "title": "Iron Discipline",       "desc": "Reach a 30-day streak",             "hidden": false, "xp": 300 },
+    { "id": "terminal_opened",       "title": "Hello, byte_sh",        "desc": "Open the hidden terminal",          "hidden": true,  "xp": 25 },
+    { "id": "egg_sandwich",          "title": "Sudoer",                "desc": "Make a sandwich the proper way",    "hidden": true,  "xp": 50 },
+    { "id": "egg_konami",            "title": "↑↑↓↓←→←→BA",            "desc": "Old school cheat code",             "hidden": true,  "xp": 100 },
+    { "id": "egg_matrix",            "title": "Follow the Rabbit",     "desc": "There is no spoon",                 "hidden": true,  "xp": 100 },
+    { "id": "egg_rmrf",              "title": "Don't Try This At Home","desc": "You almost broke it",               "hidden": true,  "xp": 100 }
+  ]
+}
