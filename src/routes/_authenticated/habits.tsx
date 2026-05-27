@@ -3,6 +3,7 @@ import { PageShell } from "@/components/PageShell";
 import { HabitsWidget } from "@/widgets/HabitsWidget";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useBitStore, habitStreak, toISODate } from "@/lib/store";
+import { useBitSys, levelFromXp, rankFromXp, xpForLevel } from "@/lib/bitsys";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   component: Habits,
@@ -51,6 +52,29 @@ function Heatmap() {
   );
 }
 
+function ProgressionPanel() {
+  const xp = useBitSys((s) => s.xp);
+  const completions = useBitSys((s) => s.habitCompletions);
+  const lvl = levelFromXp(xp);
+  const cur = xpForLevel(lvl);
+  const next = xpForLevel(lvl + 1);
+  const pct = Math.min(100, Math.round(((xp - cur) / Math.max(1, next - cur)) * 100));
+  const rank = rankFromXp(xp);
+  return (
+    <RetroWindow title="progress.sys" subtitle={`rank ${rank.name.toLowerCase()}`}>
+      <div className="font-mono text-xs space-y-2">
+        <div className="flex justify-between"><span>level</span><span>lvl {lvl}</span></div>
+        <div className="h-3 border border-border bg-muted overflow-hidden">
+          <div className="h-full bg-primary transition-[width]" style={{ width: pct + "%" }} />
+        </div>
+        <div className="flex justify-between opacity-70"><span>{xp} XP</span><span>{next} XP</span></div>
+        <div className="pt-1 flex justify-between opacity-80"><span>habit checks</span><span>{completions}</span></div>
+        <div className="pt-1 opacity-60 text-[10px]">// +15 XP per habit completed</div>
+      </div>
+    </RetroWindow>
+  );
+}
+
 function Habits() {
   const habits = useBitStore((s) => s.habits);
   const topStreak = habits.reduce((m, h) => Math.max(m, habitStreak(h)), 0);
@@ -59,6 +83,7 @@ function Habits() {
     <PageShell title="habits" subtitle={`small loops, big lives · top streak ${topStreak}d`}>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <HabitsWidget />
+        <ProgressionPanel />
         <div className="lg:col-span-2">
           <RetroWindow title="streak.map" subtitle={`last ${WEEKS} weeks`}>
             <Heatmap />

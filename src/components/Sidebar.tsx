@@ -4,6 +4,7 @@ import { Terminal } from "lucide-react";
 
 import { NAV } from "@/data/nav";
 import { cn } from "@/lib/utils";
+import { useBitSys } from "@/lib/bitsys";
 
 export function Sidebar({
   collapsed,
@@ -15,6 +16,8 @@ export function Sidebar({
   const pathname = useRouterState({
     select: (s) => s.location.pathname,
   });
+  const discoveries = useBitSys((s) => s.discoveries);
+  const items = NAV.filter((n) => !n.hidden || discoveries[n.hidden]);
 
   return (
     <aside
@@ -58,7 +61,7 @@ export function Sidebar({
       {/* NAVIGATION */}
       <nav className="p-2 flex-1 overflow-y-auto">
         <ul className="space-y-1">
-          {NAV.map((item) => {
+          {items.map((item) => {
             const active = pathname === item.to;
             const Icon = item.icon;
 

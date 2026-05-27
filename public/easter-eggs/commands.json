@@ -1,0 +1,29 @@
+{
+  "commands": [
+    { "cmd": "help",                    "type": "system",  "desc": "list commands" },
+    { "cmd": "clear",                   "type": "system",  "desc": "clear terminal" },
+    { "cmd": "exit",                    "type": "system",  "desc": "leave terminal" },
+    { "cmd": "whoami",                  "type": "system",  "desc": "current user" },
+    { "cmd": "version",                 "type": "system",  "desc": "bitos build info" },
+    { "cmd": "logs.sys",                "type": "view",    "target": "logs",         "desc": "show system logs" },
+    { "cmd": "achievements.sys",        "type": "view",    "target": "achievements", "desc": "show achievement list" },
+    { "cmd": "nano achievements.sys",   "type": "discover","target": "achievements", "achievement": "discover_achievements", "desc": "unlock achievements section" },
+    { "cmd": "nano logs.sys",           "type": "discover","target": "logs",         "achievement": "discover_logs",         "desc": "unlock logs viewer" },
+    { "cmd": "unlock executive",        "type": "theme",   "target": "executive",    "achievement": "unlock_executive",     "desc": "unlock executive theme" },
+    { "cmd": "unlock retromac",         "type": "theme",   "target": "retromac",     "desc": "switch to retro mac" },
+    { "cmd": "theme dark",              "type": "theme",   "target": "dark",         "desc": "switch theme" },
+    { "cmd": "theme light",             "type": "theme",   "target": "light",        "desc": "switch theme" },
+    { "cmd": "theme hacker",            "type": "theme",   "target": "hacker",       "desc": "switch theme" },
+    { "cmd": "theme cyber",             "type": "theme",   "target": "cyber",        "desc": "switch theme" },
+    { "cmd": "theme executive",         "type": "theme",   "target": "executive",    "desc": "switch theme (must be unlocked)" },
+    { "cmd": "sudo make me a sandwich", "type": "egg",     "achievement": "egg_sandwich", "desc": "?" },
+    { "cmd": "konami",                  "type": "egg",     "achievement": "egg_konami",   "desc": "?" },
+    { "cmd": "matrix",                  "type": "egg",     "achievement": "egg_matrix",   "desc": "?" },
+    { "cmd": "rm -rf /",                "type": "egg",     "achievement": "egg_rmrf",     "desc": "?" },
+    { "cmd": "open planner",            "type": "nav",     "target": "/planner" },
+    { "cmd": "open habits",             "type": "nav",     "target": "/habits" },
+    { "cmd": "open settings",           "type": "nav",     "target": "/settings" },
+    { "cmd": "open account",            "type": "nav",     "target": "/account" },
+    { "cmd": "reset progress",          "type": "system",  "target": "reset",        "desc": "wipe xp + achievements" }
+  ]
+}

@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, THEMES, WALLPAPERS, type ThemeName, type Wallpaper, type SectionColorKey } from "@/contexts/ThemeContext";
+import { useBitSys } from "@/lib/bitsys";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: Settings,
@@ -68,13 +69,16 @@ function HexInput({ value, onChange }: { value: string; onChange: (v: string | n
 function Settings() {
   const { user, signOut } = useAuth();
   const { theme, setTheme, custom, setCustom, setSectionColor, reset } = useTheme();
+  const execUnlocked = useBitSys((s) => !!s.discoveries.executiveTheme);
+
+
 
   return (
     <PageShell title="settings" subtitle="config.sys">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <RetroWindow title="appearance.themes">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {THEMES.map((t) => (
+            {THEMES.filter((t) => !t.hidden || execUnlocked).map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id as ThemeName)}

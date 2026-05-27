@@ -18,9 +18,11 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedRemindersRouteImport } from './routes/_authenticated/reminders'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
+import { Route as AuthenticatedLogsRouteImport } from './routes/_authenticated/logs'
 import { Route as AuthenticatedInspirationRouteImport } from './routes/_authenticated/inspiration'
 import { Route as AuthenticatedHabitsRouteImport } from './routes/_authenticated/habits'
 import { Route as AuthenticatedCodeRouteImport } from './routes/_authenticated/code'
+import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 
 const SudoRoute = SudoRouteImport.update({
@@ -67,6 +69,11 @@ const AuthenticatedPlannerRoute = AuthenticatedPlannerRouteImport.update({
   path: '/planner',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLogsRoute = AuthenticatedLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedInspirationRoute =
   AuthenticatedInspirationRouteImport.update({
     id: '/inspiration',
@@ -83,6 +90,12 @@ const AuthenticatedCodeRoute = AuthenticatedCodeRouteImport.update({
   path: '/code',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAchievementsRoute =
+  AuthenticatedAchievementsRouteImport.update({
+    id: '/achievements',
+    path: '/achievements',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -94,9 +107,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/achievements': typeof AuthenticatedAchievementsRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
+  '/logs': typeof AuthenticatedLogsRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/reminders': typeof AuthenticatedRemindersRoute
@@ -107,9 +122,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/achievements': typeof AuthenticatedAchievementsRoute
   '/code': typeof AuthenticatedCodeRoute
   '/habits': typeof AuthenticatedHabitsRoute
   '/inspiration': typeof AuthenticatedInspirationRoute
+  '/logs': typeof AuthenticatedLogsRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/reminders': typeof AuthenticatedRemindersRoute
@@ -123,9 +140,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/sudo': typeof SudoRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/code': typeof AuthenticatedCodeRoute
   '/_authenticated/habits': typeof AuthenticatedHabitsRoute
   '/_authenticated/inspiration': typeof AuthenticatedInspirationRoute
+  '/_authenticated/logs': typeof AuthenticatedLogsRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/reminders': typeof AuthenticatedRemindersRoute
@@ -140,9 +159,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/sudo'
     | '/account'
+    | '/achievements'
     | '/code'
     | '/habits'
     | '/inspiration'
+    | '/logs'
     | '/planner'
     | '/projects'
     | '/reminders'
@@ -153,9 +174,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/sudo'
     | '/account'
+    | '/achievements'
     | '/code'
     | '/habits'
     | '/inspiration'
+    | '/logs'
     | '/planner'
     | '/projects'
     | '/reminders'
@@ -168,9 +191,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/sudo'
     | '/_authenticated/account'
+    | '/_authenticated/achievements'
     | '/_authenticated/code'
     | '/_authenticated/habits'
     | '/_authenticated/inspiration'
+    | '/_authenticated/logs'
     | '/_authenticated/planner'
     | '/_authenticated/projects'
     | '/_authenticated/reminders'
@@ -250,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlannerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/logs': {
+      id: '/_authenticated/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof AuthenticatedLogsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/inspiration': {
       id: '/_authenticated/inspiration'
       path: '/inspiration'
@@ -271,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCodeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/achievements': {
+      id: '/_authenticated/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/account': {
       id: '/_authenticated/account'
       path: '/account'
@@ -283,9 +322,11 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedCodeRoute: typeof AuthenticatedCodeRoute
   AuthenticatedHabitsRoute: typeof AuthenticatedHabitsRoute
   AuthenticatedInspirationRoute: typeof AuthenticatedInspirationRoute
+  AuthenticatedLogsRoute: typeof AuthenticatedLogsRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedRemindersRoute: typeof AuthenticatedRemindersRoute
@@ -296,9 +337,11 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
   AuthenticatedCodeRoute: AuthenticatedCodeRoute,
   AuthenticatedHabitsRoute: AuthenticatedHabitsRoute,
   AuthenticatedInspirationRoute: AuthenticatedInspirationRoute,
+  AuthenticatedLogsRoute: AuthenticatedLogsRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedRemindersRoute: AuthenticatedRemindersRoute,

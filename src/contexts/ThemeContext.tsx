@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBitStore } from "@/lib/store";
 
-export type ThemeName = "light" | "dark" | "retro" | "retromac" | "cyber" | "hacker" | "cozy" | "sakura" | "midnight";
+export type ThemeName = "light" | "dark" | "retro" | "retromac" | "cyber" | "hacker" | "cozy" | "sakura" | "midnight" | "executive";
 export type Wallpaper =
   | "none" | "aurora" | "grid" | "stars" | "scanlines" | "mesh"
   | "dots" | "diagonal" | "circuit" | "hex" | "crt" | "matrix" | "waves" | "noise";
 
-export const THEMES: { id: ThemeName; label: string; swatch: string[] }[] = [
+export const THEMES: { id: ThemeName; label: string; swatch: string[]; hidden?: boolean }[] = [
   { id: "light",    label: "Light",       swatch: ["#f7f5ee", "#6d4cf2", "#f4a261"] },
   { id: "dark",     label: "Dark",        swatch: ["#1a1530", "#b89aff", "#f4a261"] },
   { id: "retro",    label: "Windows 95",  swatch: ["#008080", "#c0c0c0", "#000080"] },
@@ -16,6 +16,7 @@ export const THEMES: { id: ThemeName; label: string; swatch: string[] }[] = [
   { id: "cozy",     label: "Cozy",        swatch: ["#efe2cf", "#8b5a3c", "#d99a5b"] },
   { id: "sakura",   label: "Sakura",      swatch: ["#fde7ef", "#ff6b9d", "#ffc1d6"] },
   { id: "midnight", label: "Midnight",    swatch: ["#15082b", "#a064ff", "#ff7ad9"] },
+  { id: "executive",label: "Executive",   swatch: ["#0a0a0a", "#c8c8cf", "#8a8a92"], hidden: true },
 ];
 
 export const WALLPAPERS: { id: Wallpaper; label: string }[] = [
@@ -64,7 +65,7 @@ type Ctx = {
 
 const ThemeContext = createContext<Ctx | null>(null);
 
-const THEME_CLASSES = ["dark", "theme-retro", "theme-retromac", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight"];
+const THEME_CLASSES = ["dark", "theme-retro", "theme-retromac", "theme-cyber", "theme-hacker", "theme-cozy", "theme-sakura", "theme-midnight", "theme-executive"];
 
 const DEFAULT_CUSTOM: Customization = {
   radius: 12,

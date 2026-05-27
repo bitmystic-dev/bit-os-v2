@@ -1,7 +1,9 @@
 import { RetroWindow } from "@/components/RetroWindow";
-import { Flame, Plus, X } from "lucide-react";
+import { RetroCloseButton } from "@/components/RetroCloseButton";
+import { Flame, Plus } from "lucide-react";
 import { useState } from "react";
 import { useBitStore, habitStreak, habitWeek, toISODate } from "@/lib/store";
+import { useBitSys, reportStreak } from "@/lib/bitsys";
 
 export function HabitsWidget() {
   const habits = useBitStore((s) => s.habits);
@@ -15,6 +17,18 @@ export function HabitsWidget() {
     if (!name.trim()) return;
     addHabit(name.trim());
     setName("");
+  };
+
+  const handleToggle = (id: string) => {
+    const h = habits.find((x) => x.id === id);
+    const wasDone = h?.history?.[today] === true;
+    toggleHabitDay(id, today);
+    if (!wasDone && h) {
+      // newly completed today
+      useBitSys.getState().recordHabitDay();
+      const next = { ...h, history: { ...h.history, [today]: true } };
+      reportStreak(habitStreak(next));
+    }
   };
 
   return (
@@ -37,13 +51,7 @@ export function HabitsWidget() {
                     <span className="font-mono text-xs flex items-center gap-1 text-accent">
                       <Flame className="h-3 w-3" /> {streak}d
                     </span>
-                    <button
-                      onClick={() => deleteHabit(h.id)}
-                      className="opacity-0 group-hover:opacity-60 hover:!opacity-100"
-                      title="Remove habit"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
+                    <RetroCloseButton size="xs" onClick={() => deleteHabit(h.id)} title="remove habit" />
                   </span>
                 </div>
                 <div className="grid grid-cols-7 gap-1">
@@ -52,11 +60,11 @@ export function HabitsWidget() {
                     return (
                       <button
                         key={i}
-                        onClick={() => isToday && toggleHabitDay(h.id, today)}
+                        onClick={() => isToday && handleToggle(h.id)}
                         disabled={!isToday}
-                        className={`h-6 rounded-sm border border-border transition ${isToday ? "cursor-pointer hover:ring-1 hover:ring-primary" : "cursor-default"}`}
+                        className={`h-6 rounded-sm border border-border transition ${isToday ? "cursor-pointer hover:ring-1 hover:ring-primary active:translate-y-px" : "cursor-default"}`}
                         style={{ background: done ? "var(--color-primary)" : "var(--color-muted)" }}
-                        title={isToday ? (done ? "Unmark today" : "Mark today done") : ""}
+                        title={isToday ? (done ? "Unmark today" : "Mark today done (+15 XP)") : ""}
                       />
                     );
                   })}
