@@ -1,15 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useBitSys, levelFromXp, rankFromXp, xpForLevel } from "@/lib/bitsys";
 
 export const Route = createFileRoute("/_authenticated/achievements")({
-  beforeLoad: () => {
-    if (typeof window === "undefined") return;
-    if (!useBitSys.getState().discoveries.achievementsPage) {
-      throw redirect({ to: "/" });
-    }
-  },
   component: AchievementsPage,
   head: () => ({ meta: [{ title: "Achievements — BitOS" }] }),
 });
@@ -18,20 +12,19 @@ function AchievementsPage() {
   const defs = useBitSys((s) => s.defs);
   const achievements = useBitSys((s) => s.achievements);
   const xp = useBitSys((s) => s.xp);
+  const coins = useBitSys((s) => s.coins);
 
   const lvl = levelFromXp(xp);
   const nextXp = xpForLevel(lvl + 1);
   const rank = rankFromXp(xp);
 
-  const visible = defs.filter((d) => !d.hidden || achievements[d.id]?.unlocked);
-  const hiddenLeft = defs.filter((d) => d.hidden && !achievements[d.id]?.unlocked).length;
   const total = defs.length;
   const got = Object.values(achievements).filter((a) => a.unlocked).length;
 
   return (
-    <PageShell title="achievements.sys" subtitle={`rank ${rank.name} · lvl ${lvl} · ${xp}/${nextXp} XP · ${got}/${total} unlocked`}>
+    <PageShell title="achievements.sys" subtitle={`rank ${rank.name} · lvl ${lvl} · ${xp}/${nextXp} XP · ${coins} ¢ · ${got}/${total} unlocked`}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {visible.map((d) => {
+        {defs.map((d) => {
           const a = achievements[d.id];
           return (
             <RetroWindow key={d.id} title={d.title.toLowerCase()} subtitle={a?.unlocked ? "unlocked" : "locked"}>
@@ -46,11 +39,6 @@ function AchievementsPage() {
             </RetroWindow>
           );
         })}
-        {hiddenLeft > 0 && (
-          <RetroWindow title="???" subtitle="hidden">
-            <p className="text-xs font-mono opacity-70">{hiddenLeft} hidden achievement{hiddenLeft === 1 ? "" : "s"} await discovery. try the terminal.</p>
-          </RetroWindow>
-        )}
       </div>
     </PageShell>
   );

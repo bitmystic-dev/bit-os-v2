@@ -1,15 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { NAV } from "@/data/nav";
 import { cn } from "@/lib/utils";
-import { useBitSys } from "@/lib/bitsys";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 
 export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const discoveries = useBitSys((s) => s.discoveries);
-  const items = NAV.filter((n) => !n.hidden || discoveries[n.hidden]);
+  const items = NAV;
 
   // lock body scroll while open
   useEffect(() => {
