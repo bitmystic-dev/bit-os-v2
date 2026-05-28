@@ -3,7 +3,13 @@ import { RetroCloseButton } from "@/components/RetroCloseButton";
 import { Flame, Plus } from "lucide-react";
 import { useState } from "react";
 import { useBitStore, habitStreak, habitWeek, toISODate } from "@/lib/store";
-import { useBitSys, reportStreak } from "@/lib/bitsys";
+import { useBitSys } from "@/lib/bitsys";
+
+function reportStreak(streak: number) {
+  const u = useBitSys.getState().unlock;
+  if (streak >= 7) u("streak_7");
+  if (streak >= 30) u("streak_30");
+}
 
 export function HabitsWidget() {
   const habits = useBitStore((s) => s.habits);
@@ -21,14 +27,24 @@ export function HabitsWidget() {
 
   const handleToggle = (id: string) => {
     const h = habits.find((x) => x.id === id);
-    const wasDone = h?.history?.[today] === true;
+    if (!h) return;
+    const wasDone = h.history?.[today] === true;
     toggleHabitDay(id, today);
-    if (!wasDone && h) {
-      // newly completed today
-      useBitSys.getState().recordHabitDay();
+    if (!wasDone) {
+      // newly completed today → grant (idempotent)
+      useBitSys.getState().rewardHabitDay(id, today);
       const next = { ...h, history: { ...h.history, [today]: true } };
       reportStreak(habitStreak(next));
+    } else {
+      // un-completed today → revoke today's grant if it exists
+      useBitSys.getState().revokeHabitDay(id, today);
     }
+  };
+
+  const handleDelete = (id: string) => {
+    // Reverse any rewards this habit earned (no-op for habits never completed).
+    useBitSys.getState().revokeAllHabit(id);
+    deleteHabit(id);
   };
 
   return (
@@ -51,7 +67,7 @@ export function HabitsWidget() {
                     <span className="font-mono text-xs flex items-center gap-1 text-accent">
                       <Flame className="h-3 w-3" /> {streak}d
                     </span>
-                    <RetroCloseButton size="xs" onClick={() => deleteHabit(h.id)} title="remove habit" />
+                    <RetroCloseButton size="xs" onClick={() => handleDelete(h.id)} title="remove habit" />
                   </span>
                 </div>
                 <div className="grid grid-cols-7 gap-1">
@@ -64,7 +80,7 @@ export function HabitsWidget() {
                         disabled={!isToday}
                         className={`h-6 rounded-sm border border-border transition ${isToday ? "cursor-pointer hover:ring-1 hover:ring-primary active:translate-y-px" : "cursor-default"}`}
                         style={{ background: done ? "var(--color-primary)" : "var(--color-muted)" }}
-                        title={isToday ? (done ? "Unmark today" : "Mark today done (+15 XP)") : ""}
+                        title={isToday ? (done ? "Unmark today (reverses today's reward)" : "Mark today done (+XP +¢)") : ""}
                       />
                     );
                   })}
