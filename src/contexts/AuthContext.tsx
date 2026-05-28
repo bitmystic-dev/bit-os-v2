@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { getSession, onAuthChange, signIn as authSignIn, signOut as authSignOut, signUp as authSignUp, type BitUser } from "@/lib/auth";
 import { useBitStore } from "@/lib/store";
 import { useBitSys } from "@/lib/bitsys";
+import { useRemoteConfig } from "@/lib/remoteConfig";
 
 type Ctx = {
   user: BitUser | null;
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useBitStore.getState().hydrate(initial?.id ?? null);
     void useBitSys.getState().loadConfigs();
     void useBitSys.getState().hydrate(initial?.id ?? null);
-    // Give Firebase/theme a brief beat to initialize before hiding the splash.
+    useRemoteConfig.getState().start();
     const t = setTimeout(() => setLoading(false), 350);
     const unsub = onAuthChange((u) => {
       setUser(u);
@@ -34,15 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        signIn: authSignIn,
-        signUp: authSignUp,
-        signOut: authSignOut,
-      }}
-    >
+    <AuthContext.Provider value={{ user, loading, signIn: authSignIn, signUp: authSignUp, signOut: authSignOut }}>
       {children}
     </AuthContext.Provider>
   );

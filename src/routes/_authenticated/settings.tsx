@@ -2,9 +2,12 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { RetroWindow } from "@/components/RetroWindow";
+import { SystemLogsDialog } from "@/components/SystemLogsDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, THEMES, WALLPAPERS, type ThemeName, type Wallpaper, type SectionColorKey } from "@/contexts/ThemeContext";
 import { useBitSys } from "@/lib/bitsys";
+import { ScrollText, Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: Settings,
@@ -14,18 +17,18 @@ export const Route = createFileRoute("/_authenticated/settings")({
 const ACCENTS = ["oklch(0.72 0.2 295)", "oklch(0.75 0.28 330)", "oklch(0.8 0.22 145)", "oklch(0.78 0.18 65)", "oklch(0.7 0.18 0)", "oklch(0.65 0.2 220)"];
 
 const SECTION_FIELDS: { key: SectionColorKey; label: string; hint: string }[] = [
-  { key: "topbar",         label: "Topbar",         hint: "header bar" },
-  { key: "sidebar",        label: "Sidebar",        hint: "left nav" },
-  { key: "widgetTitle",    label: "Widget title",   hint: "titlebar" },
-  { key: "widgetBody",     label: "Widget body",    hint: "card bg" },
-  { key: "widgetBorder",   label: "Widget border",  hint: "outline" },
-  { key: "button",         label: "Button",         hint: "default" },
-  { key: "hover",          label: "Hover",          hint: "hover state" },
-  { key: "focus",          label: "Focus ring",     hint: "focus state" },
-  { key: "scrollbar",      label: "Scrollbar",      hint: "thumb" },
-  { key: "plannerAccent",  label: "Planner accent", hint: "highlights" },
-  { key: "reminderAccent", label: "Reminder accent",hint: "alarms" },
-  { key: "studyAccent",    label: "Study accent",   hint: "syllabus" },
+  { key: "topbar", label: "Topbar", hint: "header bar" },
+  { key: "sidebar", label: "Sidebar", hint: "left nav" },
+  { key: "widgetTitle", label: "Widget title", hint: "titlebar" },
+  { key: "widgetBody", label: "Widget body", hint: "card bg" },
+  { key: "widgetBorder", label: "Widget border", hint: "outline" },
+  { key: "button", label: "Button", hint: "default" },
+  { key: "hover", label: "Hover", hint: "hover state" },
+  { key: "focus", label: "Focus ring", hint: "focus state" },
+  { key: "scrollbar", label: "Scrollbar", hint: "thumb" },
+  { key: "plannerAccent", label: "Planner accent", hint: "highlights" },
+  { key: "reminderAccent", label: "Reminder accent", hint: "alarms" },
+  { key: "studyAccent", label: "Study accent", hint: "syllabus" },
 ];
 
 const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
@@ -33,35 +36,15 @@ const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 function HexInput({ value, onChange }: { value: string; onChange: (v: string | null) => void }) {
   const [draft, setDraft] = useState(value ?? "");
   const valid = !draft || HEX_RE.test(draft.trim());
-
   return (
     <div className="flex items-center gap-2">
-      <input
-        type="color"
-        value={HEX_RE.test(draft) ? draft : "#7c3aed"}
+      <input type="color" value={HEX_RE.test(draft) ? draft : "#7c3aed"}
         onChange={(e) => { setDraft(e.target.value); onChange(e.target.value); }}
-        className="h-8 w-8 rounded border border-border bg-transparent cursor-pointer shrink-0"
-        aria-label="Pick color"
-      />
-      <input
-        type="text"
-        value={draft}
-        placeholder="#7c3aed"
-        onChange={(e) => {
-          const v = e.target.value;
-          setDraft(v);
-          if (!v.trim()) onChange(null);
-          else if (HEX_RE.test(v.trim())) onChange(v.trim());
-        }}
-        onPaste={(e) => {
-          const t = e.clipboardData.getData("text").trim();
-          if (HEX_RE.test(t)) { e.preventDefault(); setDraft(t); onChange(t); }
-        }}
-        className={`flex-1 min-w-0 bitos-btn !py-1 !px-2 font-mono text-xs ${!valid ? "!border-destructive" : ""}`}
-      />
-      {value && (
-        <button onClick={() => { setDraft(""); onChange(null); }} className="text-[10px] font-mono opacity-60 hover:opacity-100 shrink-0">×</button>
-      )}
+        className="h-8 w-8 rounded border border-border bg-transparent cursor-pointer shrink-0" aria-label="Pick color" />
+      <input type="text" value={draft} placeholder="#7c3aed"
+        onChange={(e) => { const v = e.target.value; setDraft(v); if (!v.trim()) onChange(null); else if (HEX_RE.test(v.trim())) onChange(v.trim()); }}
+        className={`flex-1 min-w-0 bitos-btn !py-1 !px-2 font-mono text-xs ${!valid ? "!border-destructive" : ""}`} />
+      {value && (<button onClick={() => { setDraft(""); onChange(null); }} className="text-[10px] font-mono opacity-60 hover:opacity-100 shrink-0">×</button>)}
     </div>
   );
 }
@@ -69,40 +52,45 @@ function HexInput({ value, onChange }: { value: string; onChange: (v: string | n
 function Settings() {
   const { user, signOut } = useAuth();
   const { theme, setTheme, custom, setCustom, setSectionColor, reset } = useTheme();
-  const execUnlocked = useBitSys((s) => !!s.discoveries.executiveTheme);
-
-
+  const ownsTheme = useBitSys((s) => s.ownsTheme);
+  const [logsOpen, setLogsOpen] = useState(false);
 
   return (
     <PageShell title="settings" subtitle="config.sys">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <RetroWindow title="appearance.themes">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {THEMES.filter((t) => !t.hidden || execUnlocked).map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTheme(t.id as ThemeName)}
-                className={`text-left rounded-md border p-3 hover:border-primary transition ${theme === t.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
-              >
-                <div className="flex gap-1 mb-2">
-                  {t.swatch.map((c, i) => (
-                    <span key={i} className="h-5 w-5 rounded-full border border-border" style={{ background: c }} />
-                  ))}
-                </div>
-                <div className="text-sm">{t.label}</div>
-              </button>
-            ))}
+            {THEMES.map((t) => {
+              const locked = t.purchasable && !ownsTheme(t.id);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => !locked && setTheme(t.id as ThemeName)}
+                  disabled={locked}
+                  className={`text-left rounded-md border p-3 hover:border-primary transition relative ${theme === t.id ? "border-primary ring-2 ring-ring" : "border-border"} ${locked ? "opacity-60 cursor-not-allowed" : ""}`}
+                  title={locked ? "Purchase from Store" : ""}
+                >
+                  <div className="flex gap-1 mb-2">
+                    {t.swatch.map((c, i) => (
+                      <span key={i} className="h-5 w-5 rounded-full border border-border" style={{ background: c }} />
+                    ))}
+                  </div>
+                  <div className="text-sm flex items-center gap-1">
+                    {t.label}
+                    {locked && <Lock className="h-3 w-3 opacity-70" />}
+                  </div>
+                </button>
+              );
+            })}
           </div>
+          <p className="mt-3 text-[11px] font-mono opacity-60">Locked themes unlock via <Link to="/store" className="underline">store.sys</Link>.</p>
         </RetroWindow>
 
         <RetroWindow title="appearance.wallpaper">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {WALLPAPERS.map((w) => (
-              <button
-                key={w.id}
-                onClick={() => setCustom({ wallpaper: w.id as Wallpaper })}
-                className={`group relative aspect-video rounded-md overflow-hidden border ${custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}
-              >
+              <button key={w.id} onClick={() => setCustom({ wallpaper: w.id as Wallpaper })}
+                className={`group relative aspect-video rounded-md overflow-hidden border ${custom.wallpaper === w.id ? "border-primary ring-2 ring-ring" : "border-border"}`}>
                 <div className={`absolute inset-0 bitos-${w.id}`} />
                 <div className="absolute inset-x-0 bottom-0 bg-background/80 text-xs px-2 py-1 font-mono">{w.label}</div>
               </button>
@@ -112,22 +100,14 @@ function Settings() {
 
         <RetroWindow title="appearance.accent">
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setCustom({ accent: null })}
+            <button onClick={() => setCustom({ accent: null })}
               className={`h-9 w-9 rounded-full border-2 ${!custom.accent ? "border-foreground" : "border-border"}`}
-              style={{ background: "conic-gradient(red,orange,yellow,green,cyan,blue,violet,red)" }}
-              title="Theme default"
-            />
+              style={{ background: "conic-gradient(red,orange,yellow,green,cyan,blue,violet,red)" }} title="Theme default" />
             {ACCENTS.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCustom({ accent: c })}
-                className={`h-9 w-9 rounded-full border-2 ${custom.accent === c ? "border-foreground" : "border-border"}`}
-                style={{ background: c }}
-              />
+              <button key={c} onClick={() => setCustom({ accent: c })}
+                className={`h-9 w-9 rounded-full border-2 ${custom.accent === c ? "border-foreground" : "border-border"}`} style={{ background: c }} />
             ))}
           </div>
-          <p className="mt-3 text-[11px] font-mono opacity-60">Quick accent. For per-section HEX control, see section colors below.</p>
         </RetroWindow>
 
         <RetroWindow title="appearance.custom">
@@ -156,10 +136,17 @@ function Settings() {
           </div>
         </RetroWindow>
 
+        <RetroWindow title="system.logs" className="lg:col-span-2">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <p className="text-xs opacity-80 font-mono">View the rolling syslog for rewards, purchases, unlocks and errors.</p>
+            <button onClick={() => setLogsOpen(true)} className="bitos-btn">
+              <ScrollText className="h-4 w-4" /> view system logs
+            </button>
+          </div>
+        </RetroWindow>
+
         <RetroWindow title="appearance.section-colors" className="lg:col-span-2">
-          <p className="text-[11px] font-mono opacity-70 mb-3">
-            Per-section HEX colors. Paste #7c3aed style values, or pick from the swatch. Leave empty to inherit theme. Synced through Firebase.
-          </p>
+          <p className="text-[11px] font-mono opacity-70 mb-3">Per-section HEX colors. Synced through Firebase.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-3">
             {SECTION_FIELDS.map((f) => (
               <div key={f.key} className="space-y-1">
@@ -167,18 +154,12 @@ function Settings() {
                   <span className="text-sm">{f.label}</span>
                   <span className="text-[10px] font-mono opacity-50">{f.hint}</span>
                 </div>
-                <HexInput
-                  value={custom.sectionColors?.[f.key] ?? ""}
-                  onChange={(v) => setSectionColor(f.key, v)}
-                />
+                <HexInput value={custom.sectionColors?.[f.key] ?? ""} onChange={(v) => setSectionColor(f.key, v)} />
               </div>
             ))}
           </div>
           <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => setCustom({ sectionColors: {} })}
-              className="bitos-btn"
-            >clear all section colors</button>
+            <button onClick={() => setCustom({ sectionColors: {} })} className="bitos-btn">clear all section colors</button>
           </div>
         </RetroWindow>
 
@@ -193,6 +174,7 @@ function Settings() {
           </div>
         </RetroWindow>
       </div>
+      <SystemLogsDialog open={logsOpen} onClose={() => setLogsOpen(false)} />
     </PageShell>
   );
 }
