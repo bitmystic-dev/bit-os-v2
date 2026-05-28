@@ -1,6 +1,0 @@
-{
-  "themes": [
-    { "id": "executive", "label": "Executive", "hidden": true,  "unlockBy": "command:unlock executive" },
-    { "id": "retromac",  "label": "Retro Mac", "hidden": false }
-  ]
-}
