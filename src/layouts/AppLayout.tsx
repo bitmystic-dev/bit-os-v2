@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { MobileNav } from "@/components/MobileNav";
-import { NotificationSync } from "@/components/NotificationSync";
 import { UpdateChecker } from "@/components/UpdateChecker";
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -19,7 +18,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 p-2 sm:p-3 min-w-0">{children}</main>
       </div>
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <NotificationSync />
       <UpdateChecker />
     </div>
   );

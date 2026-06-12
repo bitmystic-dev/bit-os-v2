@@ -1,0 +1,881 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant retro (&:is(.theme-retro *));
+@custom-variant retromac (&:is(.theme-retromac *));
+@custom-variant cyber (&:is(.theme-cyber *));
+@custom-variant hacker (&:is(.theme-hacker *));
+@custom-variant cozy (&:is(.theme-cozy *));
+@custom-variant sakura (&:is(.theme-sakura *));
+@custom-variant midnight (&:is(.theme-midnight *));
+@custom-variant executive (&:is(.theme-executive *));
+
+/*
+ * BitOS Design System
+ * Retro-futuristic, OS-inspired, fully themeable.
+ * All themes apply via a class on <html>. Tokens stay in oklch.
+ */
+
+/* For the whole page */
+body {
+  overflow: hidden;        /* Hide scrollbars visually */
+  overflow-y: scroll;      /* Keep vertical scrolling enabled */
+}
+
+/* Modern browsers (Webkit, like Chrome/Safari) */
+body::-webkit-scrollbar {
+  width: 0px;              /* Remove scrollbar width */
+  background: transparent;  /* Optional: remove background */
+}
+
+/* Firefox */
+body {
+  scrollbar-width: none;   /* Hide scrollbar */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-window: var(--window);
+  --color-window-foreground: var(--window-foreground);
+  --color-titlebar: var(--titlebar);
+  --color-titlebar-foreground: var(--titlebar-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-glow: var(--glow);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --shadow-window: var(--shadow-window);
+  --shadow-bevel: var(--shadow-bevel);
+}
+
+/* ===== Default (Light) ===== */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.96 0.015 90);
+  --foreground: oklch(0.18 0.02 270);
+  --surface: oklch(0.99 0.005 90);
+  --surface-foreground: oklch(0.18 0.02 270);
+  --window: oklch(0.99 0.005 90);
+  --window-foreground: oklch(0.18 0.02 270);
+  --titlebar: oklch(0.35 0.18 280);
+  --titlebar-foreground: oklch(0.98 0.01 90);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 270);
+  --primary: oklch(0.55 0.22 280);
+  --primary-foreground: oklch(0.99 0.005 90);
+  --secondary: oklch(0.92 0.03 90);
+  --secondary-foreground: oklch(0.25 0.04 280);
+  --muted: oklch(0.94 0.015 90);
+  --muted-foreground: oklch(0.5 0.02 270);
+  --accent: oklch(0.78 0.18 65);
+  --accent-foreground: oklch(0.15 0.02 270);
+  --destructive: oklch(0.6 0.24 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.85 0.02 90);
+  --input: oklch(0.92 0.02 90);
+  --ring: oklch(0.55 0.22 280);
+  --glow: oklch(0.7 0.25 300);
+
+  --font-display: "VT323", "Press Start 2P", ui-monospace, monospace;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --shadow-window: 8px 8px 0 0 oklch(0.18 0.02 270 / 0.15), 0 0 0 1px oklch(0.18 0.02 270 / 0.08);
+  --shadow-bevel: inset -2px -2px 0 0 oklch(0 0 0 / 0.15), inset 2px 2px 0 0 oklch(1 1 1 / 0.6);
+}
+
+/* ===== Dark ===== */
+.dark {
+  --background: oklch(0.14 0.02 270);
+  --foreground: oklch(0.95 0.01 90);
+  --surface: oklch(0.18 0.025 270);
+  --surface-foreground: oklch(0.95 0.01 90);
+  --window: oklch(0.2 0.03 270);
+  --window-foreground: oklch(0.95 0.01 90);
+  --titlebar: oklch(0.35 0.18 290);
+  --titlebar-foreground: oklch(0.98 0.01 90);
+  --card: oklch(0.22 0.03 270);
+  --card-foreground: oklch(0.95 0.01 90);
+  --popover: oklch(0.22 0.03 270);
+  --popover-foreground: oklch(0.95 0.01 90);
+  --primary: oklch(0.72 0.2 295);
+  --primary-foreground: oklch(0.14 0.02 270);
+  --secondary: oklch(0.26 0.04 270);
+  --secondary-foreground: oklch(0.95 0.01 90);
+  --muted: oklch(0.25 0.03 270);
+  --muted-foreground: oklch(0.7 0.02 270);
+  --accent: oklch(0.78 0.22 60);
+  --accent-foreground: oklch(0.15 0.02 270);
+  --destructive: oklch(0.65 0.24 20);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.3 0.03 270);
+  --input: oklch(0.28 0.03 270);
+  --ring: oklch(0.72 0.2 295);
+  --glow: oklch(0.75 0.28 300);
+
+  --shadow-window: 10px 10px 0 0 oklch(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.06);
+}
+
+/* ===== Retro Windows 95 (pure grayscale, no pink/purple bleed) ===== */
+.theme-retro {
+  --radius: 0rem;
+  --background: oklch(0.55 0.06 200);
+  --foreground: oklch(0.15 0 0);
+  --surface: oklch(0.82 0 0);
+  --surface-foreground: oklch(0.15 0 0);
+  --window: oklch(0.84 0 0);
+  --window-foreground: oklch(0.12 0 0);
+  --titlebar: oklch(0.32 0.13 265);
+  --titlebar-foreground: oklch(0.98 0 0);
+  --card: oklch(0.84 0 0);
+  --card-foreground: oklch(0.12 0 0);
+  --popover: oklch(0.84 0 0);
+  --popover-foreground: oklch(0.12 0 0);
+  --primary: oklch(0.32 0.13 265);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.76 0 0);
+  --secondary-foreground: oklch(0.12 0 0);
+  --muted: oklch(0.76 0 0);
+  --muted-foreground: oklch(0.32 0 0);
+  --accent: oklch(0.32 0.13 265);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.5 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.45 0 0);
+  --input: oklch(0.96 0 0);
+  --ring: oklch(0.32 0.13 265);
+  --glow: oklch(0.5 0 0);
+
+  --font-display: "VT323", ui-monospace, monospace;
+  --shadow-window: 4px 4px 0 0 oklch(0 0 0 / 0.5), inset -2px -2px 0 0 oklch(0.3 0 0), inset 2px 2px 0 0 oklch(1 0 0);
+}
+/* Win95: kill the body radial gradients which would tint backgrounds */
+.theme-retro body {
+  background-image: none !important;
+  background-color: oklch(0.55 0.06 200);
+}
+
+/* ===== Retro Mac (System 7 / Mac OS 8-9 platinum) ===== */
+.theme-retromac {
+  --radius: 0.25rem;
+  --background: oklch(0.86 0.005 240);
+  --foreground: oklch(0.18 0 0);
+  --surface: oklch(0.93 0.003 240);
+  --surface-foreground: oklch(0.18 0 0);
+  --window: oklch(0.94 0.003 240);
+  --window-foreground: oklch(0.15 0 0);
+  --titlebar: oklch(0.78 0.005 240);
+  --titlebar-foreground: oklch(0.18 0 0);
+  --card: oklch(0.95 0.003 240);
+  --card-foreground: oklch(0.15 0 0);
+  --popover: oklch(0.95 0.003 240);
+  --popover-foreground: oklch(0.15 0 0);
+  --primary: oklch(0.45 0.01 240);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.88 0.004 240);
+  --secondary-foreground: oklch(0.18 0 0);
+  --muted: oklch(0.85 0.004 240);
+  --muted-foreground: oklch(0.4 0 0);
+  --accent: oklch(0.62 0.04 250);
+  --accent-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.62 0.005 240);
+  --input: oklch(0.99 0 0);
+  --ring: oklch(0.55 0.04 250);
+  --glow: oklch(0.7 0.005 240);
+
+  --font-display: "Chicago", "Charcoal", "Lucida Grande", system-ui, sans-serif;
+  /* Classic platinum bevel: warm light from top-left, soft drop shadow */
+  --shadow-window:
+    2px 2px 0 0 oklch(0 0 0 / 0.25),
+    inset -1px -1px 0 0 oklch(0.45 0 0 / 0.45),
+    inset 1px 1px 0 0 oklch(1 0 0 / 0.95);
+  --shadow-bevel:
+    inset -1px -1px 0 0 oklch(0.4 0 0 / 0.35),
+    inset 1px 1px 0 0 oklch(1 0 0 / 0.9);
+}
+.theme-retromac body {
+  background-image:
+    linear-gradient(180deg, oklch(0.88 0.005 240) 0%, oklch(0.82 0.008 240) 100%) !important;
+  background-color: oklch(0.86 0.005 240);
+}
+.theme-retromac .bitos-window {
+  border: 1px solid oklch(0.4 0 0);
+  background-image: linear-gradient(180deg, oklch(0.97 0 0) 0%, oklch(0.92 0.003 240) 100%);
+}
+.theme-retromac .bitos-titlebar {
+  background: repeating-linear-gradient(
+    0deg,
+    oklch(0.82 0.005 240) 0px,
+    oklch(0.82 0.005 240) 1px,
+    oklch(0.92 0.003 240) 1px,
+    oklch(0.92 0.003 240) 2px
+  );
+  color: oklch(0.18 0 0);
+  border-bottom: 1px solid oklch(0.45 0 0);
+  text-shadow: 0 1px 0 oklch(1 0 0 / 0.6);
+}
+.theme-retromac .bitos-titlebar .bitos-dot {
+  background: linear-gradient(135deg, oklch(0.98 0 0), oklch(0.78 0 0));
+  border: 1px solid oklch(0.35 0 0);
+  box-shadow: inset 1px 1px 0 oklch(1 0 0 / 0.8);
+}
+.theme-retromac .bitos-btn {
+  background: linear-gradient(180deg, oklch(0.98 0 0) 0%, oklch(0.86 0.003 240) 100%);
+  border: 1px solid oklch(0.4 0 0);
+  box-shadow: var(--shadow-bevel);
+  border-radius: 0.25rem;
+  color: oklch(0.15 0 0);
+}
+.theme-retromac .bitos-btn:hover {
+  background: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.9 0.003 240) 100%);
+  transform: none;
+}
+.theme-retromac .bitos-btn:active {
+  background: linear-gradient(180deg, oklch(0.78 0.003 240) 0%, oklch(0.88 0.003 240) 100%);
+  box-shadow: inset 1px 1px 0 0 oklch(0 0 0 / 0.25), inset -1px -1px 0 0 oklch(1 0 0 / 0.6);
+}
+
+/* ===== Cyberpunk ===== */
+.theme-cyber {
+  --background: oklch(0.12 0.04 300);
+  --foreground: oklch(0.95 0.05 180);
+  --surface: oklch(0.16 0.05 300);
+  --surface-foreground: oklch(0.95 0.05 180);
+  --window: oklch(0.16 0.06 300);
+  --window-foreground: oklch(0.95 0.05 180);
+  --titlebar: oklch(0.35 0.25 330);
+  --titlebar-foreground: oklch(0.98 0.1 180);
+  --card: oklch(0.18 0.06 300);
+  --card-foreground: oklch(0.95 0.05 180);
+  --popover: oklch(0.18 0.06 300);
+  --popover-foreground: oklch(0.95 0.05 180);
+  --primary: oklch(0.75 0.28 330);
+  --primary-foreground: oklch(0.1 0.02 300);
+  --secondary: oklch(0.25 0.08 300);
+  --secondary-foreground: oklch(0.9 0.1 180);
+  --muted: oklch(0.22 0.06 300);
+  --muted-foreground: oklch(0.7 0.1 200);
+  --accent: oklch(0.8 0.25 180);
+  --accent-foreground: oklch(0.1 0.02 300);
+  --destructive: oklch(0.7 0.28 20);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.4 0.15 330);
+  --input: oklch(0.2 0.08 300);
+  --ring: oklch(0.8 0.25 180);
+  --glow: oklch(0.85 0.3 330);
+  --shadow-window: 0 0 24px oklch(0.75 0.28 330 / 0.45), 0 0 0 1px oklch(0.8 0.25 180 / 0.4);
+}
+
+/* ===== Hacker Green ===== */
+.theme-hacker {
+  --background: oklch(0.08 0.02 150);
+  --foreground: oklch(0.88 0.2 145);
+  --surface: oklch(0.12 0.03 150);
+  --surface-foreground: oklch(0.88 0.2 145);
+  --window: oklch(0.12 0.03 150);
+  --window-foreground: oklch(0.88 0.2 145);
+  --titlebar: oklch(0.2 0.1 145);
+  --titlebar-foreground: oklch(0.92 0.22 145);
+  --card: oklch(0.14 0.04 150);
+  --card-foreground: oklch(0.88 0.2 145);
+  --popover: oklch(0.14 0.04 150);
+  --popover-foreground: oklch(0.88 0.2 145);
+  --primary: oklch(0.8 0.22 145);
+  --primary-foreground: oklch(0.08 0.02 150);
+  --secondary: oklch(0.18 0.05 150);
+  --secondary-foreground: oklch(0.88 0.2 145);
+  --muted: oklch(0.16 0.04 150);
+  --muted-foreground: oklch(0.6 0.15 145);
+  --accent: oklch(0.85 0.22 130);
+  --accent-foreground: oklch(0.08 0.02 150);
+  --destructive: oklch(0.65 0.25 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.3 0.1 145);
+  --input: oklch(0.15 0.04 150);
+  --ring: oklch(0.8 0.22 145);
+  --glow: oklch(0.85 0.25 145);
+  --font-body: "JetBrains Mono", ui-monospace, monospace;
+  --shadow-window: 0 0 18px oklch(0.8 0.22 145 / 0.35);
+}
+
+/* ===== Cozy Brown ===== */
+.theme-cozy {
+  --background: oklch(0.92 0.03 75);
+  --foreground: oklch(0.25 0.04 40);
+  --surface: oklch(0.95 0.025 80);
+  --surface-foreground: oklch(0.25 0.04 40);
+  --window: oklch(0.97 0.02 80);
+  --window-foreground: oklch(0.25 0.04 40);
+  --titlebar: oklch(0.4 0.08 40);
+  --titlebar-foreground: oklch(0.97 0.02 80);
+  --card: oklch(0.97 0.02 80);
+  --card-foreground: oklch(0.25 0.04 40);
+  --popover: oklch(0.97 0.02 80);
+  --popover-foreground: oklch(0.25 0.04 40);
+  --primary: oklch(0.45 0.1 40);
+  --primary-foreground: oklch(0.97 0.02 80);
+  --secondary: oklch(0.88 0.04 75);
+  --secondary-foreground: oklch(0.3 0.05 40);
+  --muted: oklch(0.9 0.03 75);
+  --muted-foreground: oklch(0.45 0.04 40);
+  --accent: oklch(0.72 0.14 50);
+  --accent-foreground: oklch(0.2 0.03 40);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.78 0.04 70);
+  --input: oklch(0.93 0.03 75);
+  --ring: oklch(0.55 0.12 40);
+  --glow: oklch(0.75 0.14 50);
+}
+
+/* ===== Sakura Pink ===== */
+.theme-sakura {
+  --background: oklch(0.96 0.025 350);
+  --foreground: oklch(0.3 0.05 350);
+  --surface: oklch(0.98 0.015 350);
+  --surface-foreground: oklch(0.3 0.05 350);
+  --window: oklch(0.99 0.01 350);
+  --window-foreground: oklch(0.3 0.05 350);
+  --titlebar: oklch(0.7 0.15 0);
+  --titlebar-foreground: oklch(0.99 0.005 350);
+  --card: oklch(0.99 0.01 350);
+  --card-foreground: oklch(0.3 0.05 350);
+  --popover: oklch(0.99 0.01 350);
+  --popover-foreground: oklch(0.3 0.05 350);
+  --primary: oklch(0.7 0.18 0);
+  --primary-foreground: oklch(0.99 0.005 350);
+  --secondary: oklch(0.93 0.04 350);
+  --secondary-foreground: oklch(0.35 0.06 350);
+  --muted: oklch(0.94 0.03 350);
+  --muted-foreground: oklch(0.5 0.05 350);
+  --accent: oklch(0.85 0.1 330);
+  --accent-foreground: oklch(0.25 0.05 350);
+  --destructive: oklch(0.6 0.24 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.88 0.05 350);
+  --input: oklch(0.96 0.02 350);
+  --ring: oklch(0.7 0.18 0);
+  --glow: oklch(0.85 0.18 350);
+}
+
+/* ===== Midnight Purple ===== */
+.theme-midnight {
+  --background: oklch(0.1 0.05 290);
+  --foreground: oklch(0.94 0.03 290);
+  --surface: oklch(0.15 0.06 290);
+  --surface-foreground: oklch(0.94 0.03 290);
+  --window: oklch(0.17 0.07 290);
+  --window-foreground: oklch(0.94 0.03 290);
+  --titlebar: oklch(0.3 0.18 290);
+  --titlebar-foreground: oklch(0.98 0.02 290);
+  --card: oklch(0.19 0.08 290);
+  --card-foreground: oklch(0.94 0.03 290);
+  --popover: oklch(0.19 0.08 290);
+  --popover-foreground: oklch(0.94 0.03 290);
+  --primary: oklch(0.7 0.22 295);
+  --primary-foreground: oklch(0.1 0.05 290);
+  --secondary: oklch(0.22 0.08 290);
+  --secondary-foreground: oklch(0.94 0.03 290);
+  --muted: oklch(0.2 0.07 290);
+  --muted-foreground: oklch(0.72 0.06 290);
+  --accent: oklch(0.78 0.2 320);
+  --accent-foreground: oklch(0.1 0.05 290);
+  --destructive: oklch(0.65 0.24 20);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.3 0.1 290);
+  --input: oklch(0.2 0.08 290);
+  --ring: oklch(0.7 0.22 295);
+  --glow: oklch(0.78 0.25 310);
+  --shadow-window: 0 0 32px oklch(0.7 0.22 295 / 0.3), 0 0 0 1px oklch(0.7 0.22 295 / 0.2);
+}
+
+/* ===== Executive (matte black + chrome, hidden unlockable) ===== */
+.theme-executive {
+  --radius: 0.4rem;
+  --background: oklch(0.13 0.003 270);
+  --foreground: oklch(0.92 0.005 270);
+  --surface: oklch(0.17 0.004 270);
+  --surface-foreground: oklch(0.92 0.005 270);
+  --window: oklch(0.18 0.005 270);
+  --window-foreground: oklch(0.93 0.005 270);
+  --titlebar: oklch(0.22 0.005 270);
+  --titlebar-foreground: oklch(0.95 0.005 270);
+  --card: oklch(0.2 0.005 270);
+  --card-foreground: oklch(0.92 0.005 270);
+  --popover: oklch(0.2 0.005 270);
+  --popover-foreground: oklch(0.92 0.005 270);
+  --primary: oklch(0.86 0.005 270);
+  --primary-foreground: oklch(0.12 0 0);
+  --secondary: oklch(0.24 0.004 270);
+  --secondary-foreground: oklch(0.92 0.005 270);
+  --muted: oklch(0.22 0.004 270);
+  --muted-foreground: oklch(0.7 0.005 270);
+  --accent: oklch(0.78 0.01 270);
+  --accent-foreground: oklch(0.12 0 0);
+  --destructive: oklch(0.55 0.18 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.32 0.005 270);
+  --input: oklch(0.22 0.004 270);
+  --ring: oklch(0.78 0.01 270);
+  --glow: oklch(0.55 0.005 270);
+  --shadow-window:
+    0 1px 0 0 oklch(1 0 0 / 0.04) inset,
+    0 0 0 1px oklch(0.4 0.005 270 / 0.5),
+    0 14px 30px -12px oklch(0 0 0 / 0.7);
+}
+.theme-executive body {
+  background-image:
+    radial-gradient(ellipse at 50% -10%, oklch(0.22 0.005 270) 0%, transparent 50%),
+    linear-gradient(180deg, oklch(0.13 0.003 270) 0%, oklch(0.11 0.003 270) 100%) !important;
+}
+.theme-executive .bitos-titlebar {
+  background: linear-gradient(180deg, oklch(0.26 0.005 270) 0%, oklch(0.2 0.005 270) 100%);
+  border-bottom: 1px solid oklch(0.4 0.005 270);
+  color: oklch(0.92 0.005 270);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.theme-executive .bitos-btn {
+  background: linear-gradient(180deg, oklch(0.28 0.004 270) 0%, oklch(0.2 0.004 270) 100%);
+  border: 1px solid oklch(0.4 0.005 270);
+  color: oklch(0.92 0.005 270);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06);
+}
+.theme-executive .bitos-btn:hover {
+  background: linear-gradient(180deg, oklch(0.32 0.004 270) 0%, oklch(0.24 0.004 270) 100%);
+  transform: none;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, color-mix(in oklab, var(--glow) 10%, transparent) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, color-mix(in oklab, var(--primary) 12%, transparent) 0, transparent 45%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  .bitos-window {
+    background-color: var(--color-window);
+    color: var(--color-window-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-window);
+    overflow: hidden;
+  }
+  .bitos-titlebar {
+    background: linear-gradient(90deg, var(--color-titlebar), color-mix(in oklab, var(--color-titlebar) 70%, var(--glow)));
+    color: var(--color-titlebar-foreground);
+    font-family: var(--font-display);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+    user-select: none;
+  }
+  .bitos-titlebar-dots {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+  .bitos-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--color-titlebar-foreground) 60%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-titlebar-foreground) 40%, transparent);
+  }
+  .theme-retro .bitos-window { box-shadow: var(--shadow-window); }
+  .theme-retro .bitos-titlebar { background: var(--color-titlebar); }
+
+  .bitos-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .bitos-btn:hover {
+    background: color-mix(in oklab, var(--color-primary) 18%, var(--color-secondary));
+    transform: translateY(-1px);
+  }
+  .theme-retro .bitos-btn {
+    box-shadow: var(--shadow-bevel);
+    border-radius: 0;
+  }
+  .theme-retro .bitos-btn:active {
+    box-shadow: inset 2px 2px 0 0 oklch(0 0 0 / 0.25), inset -2px -2px 0 0 oklch(1 0 0 / 0.4);
+    transform: none;
+  }
+
+  .scanlines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 0,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+  }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+.cursor-blink::after { content: "▍"; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+
+/* ===== Wallpapers ===== */
+.bitos-none { background: transparent; }
+
+.bitos-aurora {
+  background:
+    radial-gradient(ellipse at 20% 10%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 55%),
+    radial-gradient(ellipse at 80% 30%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 55%),
+    radial-gradient(ellipse at 50% 90%, color-mix(in oklab, var(--glow) 28%, transparent), transparent 60%);
+  filter: blur(40px) saturate(1.1);
+  animation: bitos-aurora-drift 18s ease-in-out infinite alternate;
+}
+@keyframes bitos-aurora-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-2%, 1%) scale(1.05); }
+}
+
+.bitos-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+}
+
+.bitos-stars {
+  background-color: transparent;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, white, transparent),
+    radial-gradient(1px 1px at 70% 60%, white, transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, white, transparent),
+    radial-gradient(1px 1px at 85% 15%, white, transparent),
+    radial-gradient(1px 1px at 10% 70%, white, transparent),
+    radial-gradient(2px 2px at 55% 45%, color-mix(in oklab, var(--primary) 60%, white), transparent);
+  background-size: 600px 600px;
+  opacity: 0.65;
+  animation: bitos-twinkle 6s ease-in-out infinite alternate;
+}
+@keyframes bitos-twinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.bitos-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--foreground) 6%, transparent) 0,
+    color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.bitos-mesh {
+  background:
+    conic-gradient(from 0deg at 30% 30%, var(--primary), transparent 70%),
+    conic-gradient(from 180deg at 70% 70%, var(--accent), transparent 70%);
+  filter: blur(80px) saturate(1.2);
+  opacity: 0.55;
+}
+
+/* New retro/cyber patterns */
+.bitos-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 18%, transparent) 1.2px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
+}
+.bitos-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 0,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+.bitos-circuit {
+  background-color: transparent;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px),
+    radial-gradient(circle, color-mix(in oklab, var(--accent) 40%, transparent) 2px, transparent 3px);
+  background-size: 60px 60px, 60px 60px, 60px 60px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 95%);
+}
+.bitos-hex {
+  --hc: color-mix(in oklab, var(--foreground) 10%, transparent);
+  background-image:
+    linear-gradient(30deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(150deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(30deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%),
+    linear-gradient(150deg, var(--hc) 12%, transparent 12.5%, transparent 87%, var(--hc) 87.5%);
+  background-size: 32px 56px;
+  background-position: 0 0, 0 0, 16px 28px, 16px 28px;
+}
+.bitos-crt {
+  background:
+    radial-gradient(ellipse at center, transparent 55%, oklch(0 0 0 / 0.45) 100%),
+    repeating-linear-gradient(0deg, oklch(0 0 0 / 0.18) 0, oklch(0 0 0 / 0.18) 1px, transparent 1px, transparent 3px);
+}
+.bitos-matrix {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 25%, transparent) 0,
+    color-mix(in oklab, var(--primary) 25%, transparent) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  mask-image: linear-gradient(180deg, black 0%, transparent 100%);
+  opacity: 0.5;
+  animation: bitos-matrix-fall 8s linear infinite;
+}
+@keyframes bitos-matrix-fall {
+  0% { background-position-y: 0; }
+  100% { background-position-y: 28px; }
+}
+.bitos-waves {
+  background:
+    repeating-radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--primary) 18%, transparent) 0 1px, transparent 1px 28px),
+    repeating-radial-gradient(circle at 80% 70%, color-mix(in oklab, var(--accent) 18%, transparent) 0 1px, transparent 1px 36px);
+  opacity: 0.7;
+}
+.bitos-noise {
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 1px;
+  opacity: 0.35;
+}
+
+/* ===== Window opacity & blur tokens ===== */
+.bitos-window {
+  background-color: var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent));
+  backdrop-filter: blur(var(--bitos-blur, 8px));
+  border-color: var(--c-widget-border, var(--color-border));
+}
+
+/* ===== Per-section color overrides (opt-in via CSS vars) ===== */
+.bitos-section-topbar { background-color: var(--c-topbar, var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent))); }
+.bitos-section-sidebar { background-color: var(--c-sidebar, var(--c-widget-body, color-mix(in oklab, var(--color-window) calc(var(--bitos-window-opacity, 1) * 100%), transparent))); }
+.bitos-titlebar { background: var(--c-widget-title, linear-gradient(90deg, var(--color-titlebar), color-mix(in oklab, var(--color-titlebar) 70%, var(--glow)))); }
+.bitos-btn { background: var(--c-button, var(--color-secondary)); }
+.bitos-btn:hover { background: var(--c-hover, color-mix(in oklab, var(--color-primary) 18%, var(--color-secondary))); }
+*:focus-visible { outline-color: var(--c-focus, var(--ring)); }
+::-webkit-scrollbar-thumb { background: var(--c-scrollbar, color-mix(in oklab, var(--primary) 50%, transparent)); border-radius: 9999px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+
+/* ===== React Grid Layout overrides ===== */
+.bitos-rgl .react-grid-item {
+  transition: transform 200ms ease;
+}
+.bitos-rgl .react-grid-item.react-grid-placeholder {
+  background: color-mix(in oklab, var(--primary) 30%, transparent) !important;
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius);
+  opacity: 0.5;
+}
+.bitos-rgl .react-grid-item > .react-resizable-handle {
+  background-image: none;
+  width: 14px;
+  height: 14px;
+}
+.bitos-rgl .react-grid-item > .react-resizable-handle::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--primary);
+  border-bottom: 2px solid var(--primary);
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .bitos-btn { padding: 0.5rem 0.85rem; }
+}
+
+
+/* TERMINAL SIDEBAR ANIMATION */
+
+.terminal-typing {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid currentColor;
+
+  width: 0;
+
+  animation:
+    typingTerminal 4s steps(26) infinite,
+    blinkCaret 0.8s step-end infinite;
+}
+
+.terminal-result {
+  opacity: 0;
+
+  animation:
+    showTerminalResult 4s infinite;
+}
+
+@keyframes typingTerminal {
+  0% {
+    width: 0;
+  }
+
+  40% {
+    width: 19ch;
+  }
+
+  60% {
+    width: 19ch;
+  }
+
+  100% {
+    width: 0;
+  }
+}
+
+@keyframes blinkCaret {
+  50% {
+    border-color: transparent;
+  }
+}
+
+@keyframes showTerminalResult {
+  0% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 0;
+  }
+
+  55% {
+    opacity: 0.8;
+  }
+
+  90% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* utility: hidden scrollbar (used for horizontal tab/board scrolling) */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* ============================================================
+   BitOS — Native / Android safe-area + mobile polish
+   ============================================================ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --keyboard-height: 0px;
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Allow body to be THE scroll container (reference repo pattern).
+   Do NOT add safe-area padding to body — it gets applied on AppLayout
+   wrapper instead, otherwise it stacks with per-component offsets and
+   pushes content off-screen on Android. */
+
+/* Safe-area utility classes (reference repo pattern) */
+.bitos-safe-top    { padding-top: var(--safe-top); }
+.bitos-safe-bottom { padding-bottom: max(var(--safe-bottom), var(--keyboard-height)); }
+.bitos-safe-x      { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+
+/* Bigger touch targets on coarse pointers (touch devices) */
+@media (pointer: coarse) {
+  .bitos-btn { min-height: 40px; }
+  button, a { touch-action: manipulation; }
+}
+
+/* Prevent horizontal scroll bleeding on small viewports — but only on
+   body/#root. Putting overflow-x:hidden on <html> breaks position:sticky
+   on Android Chrome. */
+@media (max-width: 768px) {
+  body, #root { max-width: 100vw; overflow-x: hidden; }
+}

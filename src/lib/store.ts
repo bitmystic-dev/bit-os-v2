@@ -376,7 +376,8 @@ export const useBitStore = create<State>((set, get) => {
       set((s) => ({
         habits: s.habits.map((h) => {
           if (h.id !== id) return h;
-          updated = { ...h, history: { ...h.history, [isoDate]: !h.history[isoDate] } };
+          const hist = h.history ?? {};
+          updated = { ...h, history: { ...hist, [isoDate]: !hist[isoDate] } };
           return updated;
         }),
       }));
@@ -512,11 +513,12 @@ export function habitStreak(h: Habit): number {
   const today = new Date();
   // If today is already done start counting from today, otherwise from yesterday
   // so a streak doesn't break just because the user hasn't checked in yet today.
-  const startOffset = h.history[toISODate(today)] ? 0 : 1;
+  const hist = h.history ?? {};
+  const startOffset = hist[toISODate(today)] ? 0 : 1;
   for (let i = startOffset; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    if (h.history[toISODate(d)]) streak++;
+    if (hist[toISODate(d)]) streak++;
     else break;
   }
   return streak;
@@ -528,7 +530,7 @@ export function habitWeek(h: Habit): boolean[] {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    out.push(!!h.history[toISODate(d)]);
+    out.push(!!h.history?.[toISODate(d)]);
   }
   return out;
 }
