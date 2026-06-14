@@ -216,14 +216,15 @@ function ProjectDetail({ projectId, boardId }: { projectId: string; boardId?: st
         )}
       </div>
 
-      {/* Columns — horizontal scroll on mobile */}
-      <div className="flex gap-3 overflow-x-auto pb-3 -mx-2 px-2 snap-x">
+      {/* Columns — vertical stacked on mobile, horizontal scroll on desktop */}
+      <div className="flex flex-col md:flex-row md:gap-3 gap-3 md:overflow-x-auto pb-3 md:-mx-2 md:px-2 md:snap-x">
+
         {board.columns.map((col) => {
           const cards = col.cardIds.map((id) => board.cards[id]).filter(Boolean);
           return (
             <div
               key={col.id}
-              className="w-[78vw] sm:w-72 shrink-0 snap-start"
+              className="w-full md:w-72 md:shrink-0 md:snap-start"
               onDragOver={(e) => { e.preventDefault(); }}
               onDrop={(e) => {
                 e.preventDefault();
@@ -329,7 +330,7 @@ function ProjectDetail({ projectId, boardId }: { projectId: string; boardId?: st
         })}
 
         {/* Add column */}
-        <div className="w-[78vw] sm:w-72 shrink-0 snap-start">
+        <div className="w-full md:w-72 md:shrink-0 md:snap-start">
           {showAddCol ? (
             <div className="bitos-window p-2 flex gap-1">
               <input
