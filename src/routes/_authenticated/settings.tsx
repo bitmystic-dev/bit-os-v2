@@ -28,7 +28,7 @@ const SECTION_FIELDS: { key: SectionColorKey; label: string; hint: string }[] = 
   { key: "scrollbar", label: "Scrollbar", hint: "thumb" },
   { key: "plannerAccent", label: "Planner accent", hint: "highlights" },
   { key: "reminderAccent", label: "Reminder accent", hint: "alarms" },
-  { key: "studyAccent", label: "Study accent", hint: "syllabus" },
+  
 ];
 
 const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
