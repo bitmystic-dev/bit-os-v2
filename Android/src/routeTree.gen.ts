@@ -13,7 +13,7 @@ import { Route as SudoRouteImport } from './routes/sudo'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedSyllabusRouteImport } from './routes/_authenticated/syllabus'
+
 import { Route as AuthenticatedStoreRouteImport } from './routes/_authenticated/store'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedRemindersRouteImport } from './routes/_authenticated/reminders'
@@ -40,11 +40,6 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSyllabusRoute = AuthenticatedSyllabusRouteImport.update({
-  id: '/syllabus',
-  path: '/syllabus',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedStoreRoute = AuthenticatedStoreRouteImport.update({
@@ -101,7 +96,6 @@ export interface FileRoutesByFullPath {
   '/reminders': typeof AuthenticatedRemindersRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/store': typeof AuthenticatedStoreRoute
-  '/syllabus': typeof AuthenticatedSyllabusRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -114,7 +108,7 @@ export interface FileRoutesByTo {
   '/reminders': typeof AuthenticatedRemindersRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/store': typeof AuthenticatedStoreRoute
-  '/syllabus': typeof AuthenticatedSyllabusRoute
+  
   '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
@@ -130,7 +124,7 @@ export interface FileRoutesById {
   '/_authenticated/reminders': typeof AuthenticatedRemindersRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/store': typeof AuthenticatedStoreRoute
-  '/_authenticated/syllabus': typeof AuthenticatedSyllabusRoute
+  
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
@@ -147,7 +141,6 @@ export interface FileRouteTypes {
     | '/reminders'
     | '/settings'
     | '/store'
-    | '/syllabus'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -160,7 +153,7 @@ export interface FileRouteTypes {
     | '/reminders'
     | '/settings'
     | '/store'
-    | '/syllabus'
+    
     | '/'
   id:
     | '__root__'
@@ -175,7 +168,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reminders'
     | '/_authenticated/settings'
     | '/_authenticated/store'
-    | '/_authenticated/syllabus'
+    
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
@@ -213,13 +206,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/syllabus': {
-      id: '/_authenticated/syllabus'
-      path: '/syllabus'
-      fullPath: '/syllabus'
-      preLoaderRoute: typeof AuthenticatedSyllabusRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/store': {
@@ -290,7 +276,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedRemindersRoute: typeof AuthenticatedRemindersRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStoreRoute: typeof AuthenticatedStoreRoute
-  AuthenticatedSyllabusRoute: typeof AuthenticatedSyllabusRoute
+  
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
@@ -303,7 +289,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedRemindersRoute: AuthenticatedRemindersRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStoreRoute: AuthenticatedStoreRoute,
-  AuthenticatedSyllabusRoute: AuthenticatedSyllabusRoute,
+  
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 
