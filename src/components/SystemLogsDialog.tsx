@@ -5,7 +5,9 @@ import { useEffect } from "react";
 function pad(n: number) { return n.toString().padStart(2, "0"); }
 function fmt(ts: number) {
   const d = new Date(ts);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${date} ${time}`;
 }
 
 export function SystemLogsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -36,7 +38,7 @@ export function SystemLogsDialog({ open, onClose }: { open: boolean; onClose: ()
               l.kind === "reward" ? "text-accent" :
               l.kind === "purchase" ? "text-primary" : ""
             }>
-              <span className="opacity-60">[{fmt(l.ts)}]</span> {l.text}
+              <span className="opacity-60">[{fmt(l.ts)}]</span> - {l.text}
             </div>
           ))}
         </div>
