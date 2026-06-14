@@ -4,6 +4,7 @@ import { TopBar } from "@/components/TopBar";
 import { MobileNav } from "@/components/MobileNav";
 import { NotificationSync } from "@/components/NotificationSync";
 import { UpdateChecker } from "@/components/UpdateChecker";
+import { XpFloater } from "@/components/XpFloater";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -21,6 +22,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <NotificationSync />
       <UpdateChecker />
+      <XpFloater />
     </div>
   );
 }
