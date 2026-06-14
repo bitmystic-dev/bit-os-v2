@@ -14,24 +14,63 @@ type Ctx = {
 
 const AuthContext = createContext<Ctx | null>(null);
 
+/**
+ * Boot flow:
+ *   1. show splash (loading = true)
+ *   2. initialize firebase auth + remote config
+ *   3. hydrate stores (store + bitsys)
+ *   4. wait until both stores report loaded=true
+ *   5. hide splash → render BitOS UI
+ *
+ * Hard cap of 6s prevents an offline/broken-network boot from being stuck forever.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<BitUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    const finish = () => { if (!cancelled) setLoading(false); };
+
     const initial = getSession();
     setUser(initial);
+
+    // Kick off all bootstrap work.
     useBitStore.getState().hydrate(initial?.id ?? null);
     void useBitSys.getState().loadConfigs();
     void useBitSys.getState().hydrate(initial?.id ?? null);
     useRemoteConfig.getState().start();
-    const t = setTimeout(() => setLoading(false), 350);
-    const unsub = onAuthChange((u) => {
+
+    // Anonymous user: no remote data to wait for.
+    if (!initial) {
+      finish();
+    } else {
+      const check = () => {
+        if (useBitStore.getState().loaded && useBitSys.getState().loaded) finish();
+      };
+      const unsubA = useBitStore.subscribe(check);
+      const unsubB = useBitSys.subscribe(check);
+      check();
+      // Safety: never block the UI longer than 6s.
+      const hardCap = setTimeout(finish, 6000);
+      const unsubAuth = onAuthChange((u) => {
+        setUser(u);
+        useBitStore.getState().hydrate(u?.id ?? null);
+        void useBitSys.getState().hydrate(u?.id ?? null);
+      });
+      return () => {
+        cancelled = true;
+        clearTimeout(hardCap);
+        unsubA(); unsubB(); unsubAuth();
+      };
+    }
+
+    const unsubAuth = onAuthChange((u) => {
       setUser(u);
       useBitStore.getState().hydrate(u?.id ?? null);
       void useBitSys.getState().hydrate(u?.id ?? null);
     });
-    return () => { clearTimeout(t); unsub(); };
+    return () => { cancelled = true; unsubAuth(); };
   }, []);
 
   return (

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { HabitsWidget } from "@/widgets/HabitsWidget";
-import { ProgressWidget } from "@/widgets/ProgressWidget";
+import { StatsWidget } from "@/widgets/StatsWidget";
 import { RetroWindow } from "@/components/RetroWindow";
 import { useBitStore, habitStreak, toISODate } from "@/lib/store";
 
@@ -59,7 +59,7 @@ function Habits() {
     <PageShell title="habits" subtitle={`small loops, big lives · top streak ${topStreak}d`}>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <HabitsWidget />
-        <ProgressWidget />
+        <StatsWidget />
         <div className="lg:col-span-2">
           <RetroWindow title="streak.map" subtitle={`last ${WEEKS} weeks`}>
             <Heatmap />

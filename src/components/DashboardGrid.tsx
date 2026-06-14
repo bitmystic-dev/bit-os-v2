@@ -6,7 +6,6 @@ import { QuoteWidget } from "@/widgets/QuoteWidget";
 import { StatsWidget } from "@/widgets/StatsWidget";
 import { NotesWidget } from "@/widgets/NotesWidget";
 import { ScheduleWidget } from "@/widgets/ScheduleWidget";
-import { ProgressWidget } from "@/widgets/ProgressWidget";
 
 export function DashboardGrid() {
   const { user } = useAuth();
@@ -21,9 +20,8 @@ export function DashboardGrid() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-        <ProgressWidget />
-        <ClockWidget />
         <StatsWidget />
+        <ClockWidget />
         <QuoteWidget />
         <TasksWidget readOnly />
         <ScheduleWidget />
