@@ -151,44 +151,61 @@ body {
   --shadow-window: 10px 10px 0 0 oklch(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.06);
 }
 
-/* ===== Retro Windows 95 (pure grayscale, no pink/purple bleed) ===== */
+/* ===== Retro Windows 95 (classic grey + navy, no pink/purple bleed) ===== */
 .theme-retro {
   --radius: 0rem;
   --background: oklch(0.55 0.06 200);
   --foreground: oklch(0.15 0 0);
-  --surface: oklch(0.82 0 0);
+  --surface: oklch(0.82 0 0);            /* #c0c0c0-ish */
   --surface-foreground: oklch(0.15 0 0);
   --window: oklch(0.84 0 0);
   --window-foreground: oklch(0.12 0 0);
-  --titlebar: oklch(0.32 0.13 265);
+  --titlebar: oklch(0.27 0.16 264);       /* classic Win95 navy #000080 */
   --titlebar-foreground: oklch(0.98 0 0);
   --card: oklch(0.84 0 0);
   --card-foreground: oklch(0.12 0 0);
   --popover: oklch(0.84 0 0);
   --popover-foreground: oklch(0.12 0 0);
-  --primary: oklch(0.32 0.13 265);
+  --primary: oklch(0.27 0.16 264);        /* navy */
   --primary-foreground: oklch(0.98 0 0);
   --secondary: oklch(0.76 0 0);
   --secondary-foreground: oklch(0.12 0 0);
   --muted: oklch(0.76 0 0);
   --muted-foreground: oklch(0.32 0 0);
-  --accent: oklch(0.32 0.13 265);
+  --accent: oklch(0.27 0.16 264);         /* navy — no pink */
   --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.5 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.45 0 0);
+  --border: oklch(0.45 0 0);              /* dark beveled grey */
   --input: oklch(0.96 0 0);
-  --ring: oklch(0.32 0.13 265);
-  --glow: oklch(0.5 0 0);
+  --ring: oklch(0.27 0.16 264);
+  --glow: oklch(0.45 0 0);                /* neutral grey — kills pink mixes */
 
   --font-display: "VT323", ui-monospace, monospace;
-  --shadow-window: 4px 4px 0 0 oklch(0 0 0 / 0.5), inset -2px -2px 0 0 oklch(0.3 0 0), inset 2px 2px 0 0 oklch(1 0 0);
+  --shadow-window: 2px 2px 0 0 oklch(0 0 0 / 0.55), inset -2px -2px 0 0 oklch(0.32 0 0), inset 2px 2px 0 0 oklch(1 0 0);
+  --shadow-bevel: inset -2px -2px 0 0 oklch(0.32 0 0), inset 2px 2px 0 0 oklch(1 0 0);
 }
-/* Win95: kill the body radial gradients which would tint backgrounds */
+/* Win95: kill body gradients + force solid grey desktop */
 .theme-retro body {
   background-image: none !important;
-  background-color: oklch(0.55 0.06 200);
+  background-color: oklch(0.45 0.05 200);
 }
+/* Win95: force titlebar SOLID navy (no gradient/glow mix that reads pink) */
+.theme-retro .bitos-titlebar {
+  background: var(--color-titlebar) !important;
+  color: var(--color-titlebar-foreground);
+  border-bottom: 1px solid oklch(0 0 0 / 0.4);
+}
+.theme-retro .bitos-window {
+  border: 1px solid oklch(0.32 0 0);
+  background-image: none;
+}
+/* Kill wallpaper tint in Win95 so primary/accent colors never bleed */
+.theme-retro .wallpaper-bg,
+.theme-retro [class*="bitos-aurora"],
+.theme-retro [class*="bitos-mesh"],
+.theme-retro [class*="bitos-stars"] { display: none !important; }
+
 
 /* ===== Retro Mac (System 7 / Mac OS 8-9 platinum) ===== */
 .theme-retromac {
