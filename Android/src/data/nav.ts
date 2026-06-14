@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, CalendarCheck, Activity, BookOpen, FolderKanban,
+  LayoutDashboard, CalendarCheck, Activity, FolderKanban,
   Settings as SettingsIcon, Bell, UserCog, Trophy, ShoppingBag,
 } from "lucide-react";
 
@@ -16,7 +16,6 @@ export const NAV: NavItem[] = [
   { to: "/planner",     label: "Planner",     icon: CalendarCheck,   hint: "schedule" },
   { to: "/reminders",   label: "Reminders",   icon: Bell,            hint: "alarms" },
   { to: "/habits",      label: "Habits",      icon: Activity,        hint: "streaks" },
-  { to: "/syllabus",    label: "Syllabus",    icon: BookOpen,        hint: "study" },
   { to: "/projects",    label: "Projects",    icon: FolderKanban,    hint: "kanban" },
   { to: "/achievements",label: "Achievements",icon: Trophy,          hint: "trophies" },
   { to: "/store",       label: "Store",       icon: ShoppingBag,     hint: "shop.sys" },

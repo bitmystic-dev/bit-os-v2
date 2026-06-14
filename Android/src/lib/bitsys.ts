@@ -138,6 +138,14 @@ function multipliers() {
 function popup(text: string) {
   toast(text, { duration: 1800, className: "font-mono text-xs" });
 }
+function emitGain(xp: number, coins: number) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("bitos:xp-gain", { detail: { xp, coins } }));
+}
+function emitLevelUp(level: number) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("bitos:level-up", { detail: { level } }));
+}
 
 export const useBitSys = create<State>((set, get) => ({
   loaded: false,
@@ -237,8 +245,9 @@ export const useBitSys = create<State>((set, get) => ({
     set({ habitRewards, xp, coins });
     if (s.uid) scheduleSave(s.uid, { habitRewards, xp, coins });
     popup(`+${xpGain} XP · +${coinsGain} ¢`);
+    emitGain(xpGain, coinsGain);
     get().addLog(`HABIT REWARD +${xpGain}XP +${coinsGain}¢`, "reward");
-    if (levelFromXp(xp) > prevLvl) toast.success(`⬆ LEVEL ${levelFromXp(xp)}`);
+    if (levelFromXp(xp) > prevLvl) { toast.success(`⬆ LEVEL ${levelFromXp(xp)}`); emitLevelUp(levelFromXp(xp)); }
     // milestone achievements based on total completed habit-days
     const total = Object.values(habitRewards).reduce((n, d) => n + Object.keys(d).length, 0);
     if (total === 5) get().unlock("habit_5");
@@ -294,8 +303,9 @@ export const useBitSys = create<State>((set, get) => ({
     set({ taskRewards, xp, coins });
     if (s.uid) scheduleSave(s.uid, { taskRewards, xp, coins });
     popup(`+${xpGain} XP · +${coinsGain} ¢`);
+    emitGain(xpGain, coinsGain);
     get().addLog(`TASK REWARD +${xpGain}XP +${coinsGain}¢`, "reward");
-    if (levelFromXp(xp) > prevLvl) toast.success(`⬆ LEVEL ${levelFromXp(xp)}`);
+    if (levelFromXp(xp) > prevLvl) { toast.success(`⬆ LEVEL ${levelFromXp(xp)}`); emitLevelUp(levelFromXp(xp)); }
     get().tryClaimDaily();
   },
 
@@ -324,6 +334,7 @@ export const useBitSys = create<State>((set, get) => ({
     set({ coins, dailyReward });
     if (s.uid) scheduleSave(s.uid, { coins, dailyReward });
     toast.success(`☀ DAILY BONUS +${gain} ¢`, { description: "Logged a completion today" });
+    emitGain(0, gain);
     get().addLog(`DAILY BONUS +${gain}¢`, "reward");
   },
 
