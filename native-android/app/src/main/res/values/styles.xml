@@ -1,0 +1,10 @@
+<resources>
+    <style name="BitOSTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/bitos_purple</item>
+        <item name="android:statusBarColor">@color/bitos_background</item>
+        <item name="android:navigationBarColor">@color/bitos_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

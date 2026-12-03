@@ -1,42 +1,8 @@
-# BitOS — Android (Capacitor) build
+# BitOS native Android app
 
-BitOS now builds as a normal static SPA. The default build emits a root
-`dist/index.html` with static assets, so the same output works for Capacitor,
-Android packaging, and static hosting.
+The standalone Android project is in `native-android/`. It bundles the native Kotlin/Compose app and does not use the React/Vite web output.
 
-## Build output
-
-| Command | Output |
-| ------- | ------ |
-| `bun run build` | `dist/index.html` + `dist/assets/` + copied static files |
-| `bun run android:sync` | `bun run build` + `npx cap sync android` |
-| `bun run android:open` | build + sync + open Android Studio |
-
-`capacitor.config.ts` `webDir` points to `dist`.
-
-## One-time setup
-
-Requires Node + JDK 17 + Android Studio.
-
-```bash
-bun install
-bun run build          # produces dist/index.html + assets/
-npx cap add android    # first time only
-npx cap sync android
-npx cap open android   # Build > Build APK
-```
-
-## Day-to-day
-
-```bash
-bun run android:sync
-# or
-bun run android:open
-```
-
-## SPA behavior
-
-The app uses TanStack Router in a client-side SPA build. Static files from
-`public/` are copied into `dist/`, including `manifest.json`, `icons/`, and
-`version.txt`. Firebase auth, Firestore sync, themes, reminders, notifications,
-and existing BitOS functionality remain client-side and unchanged.
+- Android Studio setup and APK build: see [README.md](README.md).
+- Existing Firebase Google sign-in, Firestore, and admin claim steps: see [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md).
+- Launcher icons are generated from the existing root `BitOS_Logo.png` by `native-android/scripts/generate-icons.ps1`.
+- Manual APK CI workflow: `.github/workflows/android-apk.yml`.

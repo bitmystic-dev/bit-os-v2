@@ -8,6 +8,11 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+functions/node_modules
+functions/lib
+native-android/.gradle/
+native-android/local.properties
+native-android/**/build/
 dist
 dist-ssr
 .output

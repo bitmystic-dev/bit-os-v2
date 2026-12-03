@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">BitOS</string>
+    <string name="accessibility_service_name">BitOS focus protection</string>
+    <string name="accessibility_service_description">When enabled, BitOS checks which app is in the foreground to enforce your blocklist. It reads visible text only inside YouTube or Chrome while the matching study mode is on. This information stays on this device and is never uploaded.</string>
+</resources>
