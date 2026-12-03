@@ -1,0 +1,35 @@
+html, body, #root { width: 100%; min-height: 100%; margin: 0; }
+body.mobile-app { overflow: hidden; overflow-y: auto; background: var(--background); color: var(--foreground); }
+.mobile-shell { min-height: 100dvh; padding: max(env(safe-area-inset-top), 12px) 14px calc(84px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; }
+.mobile-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 4px 0 18px; }
+.mobile-brand { display:flex; align-items:center; gap:10px; font: 28px/1 'VT323', monospace; letter-spacing:.04em; }
+.mobile-brand-mark { width:34px;height:34px;display:grid;place-items:center;background:var(--primary);color:var(--primary-foreground);border:2px solid var(--border);box-shadow:3px 3px 0 color-mix(in oklab,var(--foreground) 55%,transparent); }
+.mobile-window { overflow:hidden; border:2px solid var(--border); border-radius:var(--radius); background:var(--window); color:var(--window-foreground); box-shadow:var(--shadow-window); margin-bottom:14px; }
+.mobile-titlebar { min-height:42px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--titlebar); color:var(--titlebar-foreground); font:20px/1 'VT323',monospace; letter-spacing:.03em; }
+.mobile-content { padding:14px; }
+.mobile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.mobile-stat { border:1px solid var(--border); background:var(--card); border-radius:calc(var(--radius) * .7); padding:12px; }
+.mobile-stat strong { display:block; font:26px/1 'VT323',monospace; margin-top:5px; }
+.mobile-bottom-nav { position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px max(8px,env(safe-area-inset-bottom));border-top:2px solid var(--border);background:var(--surface);box-shadow:0 -5px 18px #08041122; }
+.mobile-bottom-nav button { border:0;background:transparent;color:var(--muted-foreground);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 2px;min-height:52px;font:16px/1 'VT323',monospace; }
+.mobile-bottom-nav button.active { color:var(--primary); }
+.mobile-bottom-nav svg { width:19px;height:19px; }
+.mobile-button { min-height:42px;padding:8px 13px;border:2px solid var(--border);border-radius:8px;background:var(--primary);color:var(--primary-foreground);font:18px 'VT323',monospace;box-shadow:2px 2px 0 color-mix(in oklab,var(--foreground) 48%,transparent); }
+.mobile-button.secondary { background:var(--secondary);color:var(--secondary-foreground); }
+.mobile-button:disabled { opacity:.55; }
+.mobile-input,.mobile-select,.mobile-textarea { width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--input);border-radius:7px;background:var(--background);color:var(--foreground);font:inherit; }
+.mobile-textarea { min-height:86px;resize:vertical; }
+.mobile-field { display:grid;gap:6px;margin:10px 0;font-size:14px; }
+.mobile-row { display:flex;align-items:center;gap:9px;flex-wrap:wrap; }
+.mobile-row.spread { justify-content:space-between; }
+.mobile-list { display:grid;gap:8px; }
+.mobile-list-item { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card); }
+.mobile-timer { padding:16px 8px 10px;text-align:center; }
+.mobile-timer-face { font:clamp(54px,16vw,84px)/.95 'VT323',monospace;letter-spacing:.04em;color:var(--primary); }
+.mobile-muted { color:var(--muted-foreground); }
+.mobile-notice { padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--secondary); }
+.mobile-auth { max-width:460px;margin:10vh auto;padding:16px; }
+.mobile-modal { position:fixed;inset:0;z-index:100;overflow:auto;padding:16px;background:#080411b8;display:grid;place-items:center; }
+.theme-retro .mobile-button { border-radius:0;box-shadow:inset -2px -2px 0 oklch(0.32 0 0),inset 2px 2px 0 white; }
+.theme-retro .mobile-input,.theme-retro .mobile-select,.theme-retro .mobile-textarea,.theme-retro .mobile-stat,.theme-retro .mobile-list-item { border-radius:0; }
+@media (min-width:600px) { .mobile-shell { padding-left:24px;padding-right:24px; } .mobile-content { padding:18px; } }
