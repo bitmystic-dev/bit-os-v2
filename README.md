@@ -39,8 +39,8 @@ This V1 does not yet implement reliable cross-device presence/current active-ses
 The local workflow is [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml). After you push the repository yourself:
 
 1. Open the repository's **Actions** tab.
-2. Choose **Build BitOS Android APK** → **Run workflow**.
-3. Open the completed run and download the **BitOS-debug-apk** artifact.
+2. Choose **Build BitOS Android APKs** → **Run workflow**.
+3. Open the completed run and download the **BitOS-debug-apk** and **BitOS-release-apk** artifacts.
 
 It builds the standalone Android app directly with Gradle; it does not install root web dependencies or bundle the legacy website. The Firebase app config is stored at `native-android/app/google-services.json`. Before running Actions, create a stable signing key, register its SHA-1 in Firebase, and add these GitHub Actions repository secrets: `BITOS_SIGNING_KEYSTORE_B64`, `BITOS_SIGNING_STORE_PASSWORD`, `BITOS_SIGNING_KEY_ALIAS`, and `BITOS_SIGNING_KEY_PASSWORD`. The same private key signs both variants, so Firebase can verify sign-in for each. See [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md). The workflow uploads `BitOS.debug.apk` and `BitOS.apk` as separate artifacts.
 

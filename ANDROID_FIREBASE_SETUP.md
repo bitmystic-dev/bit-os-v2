@@ -70,11 +70,11 @@ The claim can only be assigned by a trusted environment with Firebase Admin SDK 
 3. Sign out and back in to BitOS (or force an ID-token refresh) so the app receives the new claim. The Profile area will show the Admin entry only after Firebase verifies the claim. Its page displays only **Coming Soon**.
 4. To remove the claim, run `node scripts/set-admin.cjs YOUR_FIREBASE_UID --remove` in the same trusted environment.
 
-Never commit service-account JSON, private keys, OAuth client secrets, or `google-services.json`.
+The Firebase-generated `google-services.json` is included at `native-android/app/google-services.json` so Gradle and GitHub Actions use the same project configuration. It contains app/client identifiers, not a service-account private key. Replace it with Firebase's refreshed download after adding the stable signing key's SHA-1. Never commit service-account JSON, private keys, OAuth client secrets, the signing keystore, or signing passwords.
 
-## Optional Firebase config in GitHub Actions
+## GitHub Actions APK builds
 
-If GitHub Actions should build an APK with Firebase enabled, create a repository Actions secret named `GOOGLE_SERVICES_JSON_B64` using the base64-encoded contents of the downloaded `google-services.json`. Do not put the JSON itself in workflow YAML or print the secret in logs. If the secret is absent, the workflow builds a Firebase-disabled debug APK.
+After the repository is pushed, run **Actions → Build BitOS Android APKs → Run workflow**. The workflow validates that the config matches `app.bitos.mobile` and includes Android and Web OAuth clients, then builds and uploads `BitOS.debug.apk` and `BitOS.apk` separately. It requires all four `BITOS_SIGNING_*` Actions secrets above. Both variants use that stable key so its Firebase SHA-1 matches. The release variant is signed; no release key is stored in the repository or printed in build logs.
 
 ## Rules product mapping
 
