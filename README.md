@@ -1,49 +1,44 @@
-# BitOS
+# BitOS Android
 
-BitOS is now developed as a standalone, native Android app in `native-android/`. Its Android APK contains the local Kotlin/Compose application; it does not load the old website or a remote development URL. The original React/Vite web project stays in the repository as the legacy BitOS web version.
+This repository builds the BitOS Android application. React + Vite owns the application UI, Capacitor packages the compiled UI into the APK, and Kotlin provides Android services through the `BitOSNative` plugin. The application ID remains `app.bitos.mobile`.
 
-The Android package name is `app.bitos.mobile`. The app keeps BitOS's dark purple pixel-inspired identity and provides Home, Focus, Groups, Block, and Profile areas. There are no subscriptions or paywalls.
+The Vite root is `mobile/` and the APK's local web assets are built into `dist-mobile/`. The Capacitor configuration has no remote `server.url`; production APKs load the locally bundled React app. The old standalone website files remain untouched for your manual review and are not used as this app's Vite entry.
 
-## Open and build the Android app
+## Android development
 
-1. Install Android Studio with Android SDK Platform 36 and JDK 17.
-2. Open the `native-android/` directory in Android Studio and let the checked-in Gradle wrapper download Gradle 8.13 and sync.
-3. The supplied Firebase Android file is included at `app/google-services.json`. Add the signing-key SHA-1 and refresh that file as described in [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md) before running GitHub Actions.
-4. Use **Build → Build APK(s)** in Android Studio. The debug APK is written under `native-android/app/build/outputs/apk/debug/`. From Windows PowerShell, `native-android\gradlew.bat -p native-android assembleDebug assembleRelease` builds both variants. Release requires the signing environment values documented in `ANDROID_FIREBASE_SETUP.md` to produce an installable signed APK.
+- Install dependencies with `bun install`.
+- Run `npm run dev` for the mobile React UI at `http://localhost:8081/`.
+- For Android live reload, start the Vite server and run `npx cap run android -l --external --port 8081`.
+- Run `npm run android:sync` to build the mobile web assets and sync them into the Capacitor Android project.
+- Open `native-android/` in Android Studio. The Gradle wrapper uses Gradle 8.13, AGP 8.13.0, Kotlin 2.2.21 and compileSdk 36.
 
-No production build, Gradle build, APK build, or emulator test was run during this handoff.
+Do not use the root website `index.html` as the Capacitor entry. Vite is configured to use `mobile/index.html`; the app's React entry is `src/mobile/main.tsx`.
 
-## Focus and device permissions
+## Android dependency compatibility
 
-Focus timer and session history work locally without a network connection. Countdown completion uses Android alarms and a notification; exact alarm access and notification permission are optional and can be enabled from Focus. Schedules use local device time and can activate configured app blocking while the accessibility service is enabled.
+The failing configuration used Compose libraries without explicit versions through Compose BOM `2026.11.01`. That BOM selected Material 3 `1.5.0` and Compose UI/Foundation/Animation `1.13.0`, which are newer than the project's AGP 8.13.0 / compileSdk 36 toolchain supports. This Android app now has no Compose UI, so the Compose BOM, Compose artifacts and Compose compiler plugin were removed instead of retaining unused UI dependencies. There is no Gradle version catalog in this project. The Android app keeps AGP 8.13.0, Gradle 8.13, Kotlin 2.2.21 and compileSdk 36; its remaining AndroidX dependencies are declared in `native-android/app/build.gradle.kts`.
 
-App, YouTube, and Chrome restrictions use Android AccessibilityService because Android has no general API for another app's foreground content. The service checks the foreground package and reads visible text only inside YouTube when YouTube mode is on, or Chrome's visible address field when Chrome mode is on. It does not send accessibility content or installed-app lists to BitOS servers. Android displays a dedicated accessibility setup screen before enabling this capability. YouTube and Chrome change their interfaces; selective YouTube channel and Chrome address detection is best-effort and must be checked on the target devices. Chrome page contents and other browsers are not inspected.
+The prior `androidx.core:core-ktx:1.16.0` declaration remains. The reported `core-ktx/core:1.19.0` was not a direct declaration in the current app Gradle file; it came through the incompatible resolved dependency graph. Removing the Compose graph removes that path. Signing configuration and Firebase SHA-1 registration were left as provided.
 
-## Google sign-in and Focus Groups
+## Native functionality
 
-Google is the only sign-in provider in the Android app. Firebase project setup is manual; do not put OAuth secrets or service-account keys in the app. See [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md).
+`native-android/app/src/main/java/app/bitos/mobile/bridge/BitOSNativePlugin.kt` connects React to Kotlin timer state, schedules, tags, installed apps, block preferences, permission screens and Google Credential Manager. The AccessibilityService enforces app and supported YouTube/Chrome restrictions and draws the floating focus timer. Google Credential Manager returns an ID token to the Firebase JavaScript SDK, so Auth and Firestore use one Firebase identity.
 
-Group documents, invite codes, reactions, personal session records, and weekly leaderboard reads use Firestore. Public discovery exposes only a small group index. The trusted Cloud Function in `functions/src/index.ts` validates completed sessions and writes weekly totals. Deploy that function from a trusted Firebase CLI environment before expecting group totals to update. The app does not include demo members.
+Focus timer and local history work offline. Firebase group data, invitations, reactions and server-aggregated weekly totals require connectivity. Group presence and current active-session indicators are not implemented. YouTube and Chrome checks depend on labels exposed by their Accessibility trees, which can change between app versions.
 
-This V1 does not yet implement reliable cross-device presence/current active-session indicators. Weekly totals are real server-aggregated data; the app currently shows completed-session totals and reactions, but not a live Focusing/On break/Offline status for every member.
+## Firebase and signing
 
-## Firebase rules and admin claim
+The Firebase project remains `bitos-auth`; the Android configuration is `native-android/app/google-services.json`. See [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md) for Google sign-in setup, the required signing certificate fingerprint, Firebase rules, Cloud Function deployment and admin claim instructions. Do not commit private keys or signing material.
 
-- Copy [`firestore.rules`](firestore.rules) into **Firebase Console → Firestore Database → Rules**, review, then publish manually.
-- This Android version does not use Realtime Database or Firebase Storage, so no RTDB or Storage rules file is required.
-- The app has no admin dashboard. A user whose trusted Firebase Authentication custom token contains `admin: true` can open the Admin Page, which says only **Coming Soon**.
-- To assign the claim, use the trusted Admin SDK script and instructions in [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md). Never set an `admin` field in a client profile document.
+## APK workflow
 
-## GitHub Actions APK workflow
+Run either GitHub Actions workflow manually from the Actions tab:
 
-The local workflow is [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml). After you push the repository yourself:
+- `.github/workflows/android-debug.yml` builds the debug APK and uploads `BitOS.debug.apk` as `BitOS-debug-apk`.
+- `.github/workflows/android-stable.yml` builds the signed release APK and uploads `BitOS.apk` as `BitOS-stable-apk`.
 
-1. Open the repository's **Actions** tab.
-2. Choose **Build BitOS Android APKs** → **Run workflow**.
-3. Open the completed run and download the **BitOS-debug-apk** and **BitOS-release-apk** artifacts.
+Both workflows bundle the local React app and use the existing `BITOS_SIGNING_*` repository secrets. They have not been run from this workspace.
 
-It builds the standalone Android app directly with Gradle; it does not install root web dependencies or bundle the legacy website. The Firebase app config is stored at `native-android/app/google-services.json`. Before running Actions, create a stable signing key, register its SHA-1 in Firebase, and add these GitHub Actions repository secrets: `BITOS_SIGNING_KEYSTORE_B64`, `BITOS_SIGNING_STORE_PASSWORD`, `BITOS_SIGNING_KEY_ALIAS`, and `BITOS_SIGNING_KEY_PASSWORD`. The same private key signs both variants, so Firebase can verify sign-in for each. See [ANDROID_FIREBASE_SETUP.md](ANDROID_FIREBASE_SETUP.md). The workflow uploads `BitOS.debug.apk` and `BitOS.apk` as separate artifacts.
+## Legacy website files
 
-## Legacy web version
-
-The root React/Vite files and their existing web identity remain in place as the legacy web version. To open that version locally, install the existing root dependencies and run `npm run dev`; this has no connection to the native Android APK. Android UI development and builds should be done under `native-android/`.
+The standalone website sources are not deleted in this change. They are not part of the Android Vite entry/build; see the final handoff message for the paths you can review and remove manually.

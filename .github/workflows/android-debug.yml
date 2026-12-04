@@ -1,4 +1,4 @@
-name: Build BitOS Android APKs
+name: BitOS Debug APK
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  apk:
+  debug-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -18,20 +18,34 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: native-android/**/*.gradle*
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install application dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the local React app
+        run: bun run build:mobile
+
+      - name: Sync local assets and Capacitor plugins
+        run: npx cap sync android
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Configure Android SDK packages
+      - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Check Firebase Android OAuth config
+      - name: Check Firebase Google sign-in configuration
         run: |
           python3 - <<'PY'
           import json
@@ -42,10 +56,10 @@ jobs:
           android_oauth = any(oauth.get("client_type") == 1 for client in clients for oauth in client.get("oauth_client", []))
           web_oauth = any(oauth.get("client_type") == 3 for client in clients for oauth in client.get("oauth_client", []))
           if not package_ok or not android_oauth or not web_oauth:
-              raise SystemExit("Firebase config must match app.bitos.mobile and contain Android (type 1) and Web (type 3) OAuth clients. Add the signing key SHA-1 in Firebase, then download a refreshed google-services.json.")
+              raise SystemExit("Firebase config must include app.bitos.mobile and Android/Web OAuth clients. Add the signing SHA-1 in Firebase and download an updated google-services.json.")
           PY
 
-      - name: Configure stable APK signing key
+      - name: Configure APK signing key
         env:
           KEYSTORE_B64: ${{ secrets.BITOS_SIGNING_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BITOS_SIGNING_STORE_PASSWORD }}
@@ -53,7 +67,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.BITOS_SIGNING_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Add all four BITOS_SIGNING_* GitHub Actions secrets before building. The same registered certificate signs both APK variants so Firebase Google sign-in can verify them." >&2
+            echo "Add all four BITOS_SIGNING_* GitHub Actions secrets before building." >&2
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/bitos-signing.keystore"
@@ -65,36 +79,19 @@ jobs:
             echo "BITOS_SIGNING_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
+      - name: Assemble debug APK
+        working-directory: native-android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Build debug and release APKs
-        run: gradle -p native-android --no-daemon assembleDebug assembleRelease
-
-      - name: Prepare named APK files
+      - name: Name debug APK
         run: |
           mkdir -p artifacts
           cp native-android/app/build/outputs/apk/debug/app-debug.apk artifacts/BitOS.debug.apk
-          if [ -f native-android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp native-android/app/build/outputs/apk/release/app-release.apk artifacts/BitOS.apk
-          else
-            cp native-android/app/build/outputs/apk/release/app-release-unsigned.apk artifacts/BitOS.apk
-          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: BitOS-debug-apk
           path: artifacts/BitOS.debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BitOS-release-apk
-          path: artifacts/BitOS.apk
           if-no-files-found: error
           retention-days: 14

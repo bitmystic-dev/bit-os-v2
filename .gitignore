@@ -13,7 +13,9 @@ functions/lib
 native-android/.gradle/
 native-android/local.properties
 native-android/**/build/
+native-android/app/src/main/assets/
 dist
+dist-mobile
 dist-ssr
 .output
 .vinxi

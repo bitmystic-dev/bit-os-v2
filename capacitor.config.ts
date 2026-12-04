@@ -3,9 +3,10 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "app.bitos.mobile",
   appName: "BitOS",
-  webDir: "dist",
+  webDir: "dist-mobile",
   backgroundColor: "#1a0b2e",
   android: {
+    path: "native-android",
     allowMixedContent: true,
     captureInput: true,
   },

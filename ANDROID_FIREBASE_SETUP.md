@@ -35,7 +35,7 @@ The Android package ID is `app.bitos.mobile`. The existing Firebase project is `
 
    Keep the `.jks` file and passwords private. Never commit the keystore.
 
-Google sign-in follows Firebase's Android Google sign-in and Android setup guidance: [Firebase Google sign-in](https://firebase.google.com/docs/auth/android/google-signin), [Firebase Android setup](https://firebase.google.com/docs/android/setup). This app is native Kotlin and applies the Google Services Gradle plugin `4.6.0` to the module.
+Google sign-in uses Android Credential Manager through the Capacitor `BitOSNative` plugin. The plugin returns the Google ID token to the React UI, which signs into the Firebase JavaScript SDK with `signInWithCredential`. Firestore and Auth therefore share the same Firebase JS state and UID; the native layer does not create a second Firebase Auth session. The Google Services Gradle plugin `4.6.0` supplies the Web OAuth client ID from `google-services.json` to Credential Manager. The package and SHA-1 registered in Firebase must match the APK's signing certificate.
 
 ## Firestore setup
 

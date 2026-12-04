@@ -1,0 +1,97 @@
+name: BitOS Stable Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stable-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: native-android/**/*.gradle*
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install application dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the local React app
+        run: bun run build:mobile
+
+      - name: Sync local assets and Capacitor plugins
+        run: npx cap sync android
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Check Firebase Google sign-in configuration
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("native-android/app/google-services.json").read_text())
+          clients = config.get("client", [])
+          package_ok = any(c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "app.bitos.mobile" for c in clients)
+          android_oauth = any(oauth.get("client_type") == 1 for client in clients for oauth in client.get("oauth_client", []))
+          web_oauth = any(oauth.get("client_type") == 3 for client in clients for oauth in client.get("oauth_client", []))
+          if not package_ok or not android_oauth or not web_oauth:
+              raise SystemExit("Firebase config must include app.bitos.mobile and Android/Web OAuth clients. Add the signing SHA-1 in Firebase and download an updated google-services.json.")
+          PY
+
+      - name: Configure stable release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.BITOS_SIGNING_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BITOS_SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BITOS_SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BITOS_SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Add all four BITOS_SIGNING_* GitHub Actions secrets before building." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/bitos-signing.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          {
+            echo "BITOS_SIGNING_KEYSTORE=$KEYSTORE_PATH"
+            echo "BITOS_SIGNING_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "BITOS_SIGNING_KEY_ALIAS=$KEY_ALIAS"
+            echo "BITOS_SIGNING_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Assemble stable release APK
+        working-directory: native-android
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Name stable release APK
+        run: |
+          mkdir -p artifacts
+          cp native-android/app/build/outputs/apk/release/app-release.apk artifacts/BitOS.apk
+
+      - name: Upload stable release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BitOS-stable-apk
+          path: artifacts/BitOS.apk
+          if-no-files-found: error
+          retention-days: 30

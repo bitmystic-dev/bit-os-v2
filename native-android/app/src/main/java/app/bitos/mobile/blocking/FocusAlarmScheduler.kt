@@ -11,7 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
-import app.bitos.mobile.BitOSActivity
+import app.bitos.mobile.MainActivity
 import app.bitos.mobile.R
 import app.bitos.mobile.data.FocusMode
 import app.bitos.mobile.data.FocusStore
@@ -55,7 +55,7 @@ object FocusAlarmScheduler {
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Focus sessions", NotificationManager.IMPORTANCE_HIGH))
         }
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, BitOSActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)

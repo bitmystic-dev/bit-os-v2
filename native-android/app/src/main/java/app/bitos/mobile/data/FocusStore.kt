@@ -192,6 +192,13 @@ object FocusStore {
     }
 
     fun recentSessions(context: Context): List<FocusSession> = sessions(context)
+    fun updateSession(context: Context, id: String, name: String, tag: String, note: String) {
+        val items = sessions(context).toMutableList()
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0) return
+        items[index] = items[index].copy(name = name.trim().take(48), tag = tag.trim().take(24), note = note.trim().take(500))
+        prefs(context).edit().putString(SESSIONS, JSONArray().also { array -> items.take(250).forEach { array.put(it.toJson()) } }.toString()).apply()
+    }
     fun totalFocusedToday(context: Context): Int {
         val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
         return sessions(context).filter { SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(it.endAt)) == day }
@@ -224,14 +231,15 @@ object FocusStore {
     }
     fun activeSchedule(context: Context, atMillis: Long = System.currentTimeMillis()): FocusSchedule? {
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = atMillis }
-        val day = cal.get(java.util.Calendar.DAY_OF_WEEK)
+        val androidDay = cal.get(java.util.Calendar.DAY_OF_WEEK)
+        val day = if (androidDay == java.util.Calendar.SUNDAY) 7 else androidDay - 1
         val minute = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
         return schedules(context).firstOrNull { schedule ->
             if (!schedule.enabled) return@firstOrNull false
             val overnight = schedule.startMinute > schedule.endMinute
             val active = if (overnight) minute >= schedule.startMinute || minute < schedule.endMinute
                 else minute >= schedule.startMinute && minute < schedule.endMinute
-            val effectiveDay = if (overnight && minute < schedule.endMinute) ((day + 5) % 7) + 1 else day
+            val effectiveDay = if (overnight && minute < schedule.endMinute) if (day == 1) 7 else day - 1 else day
             active && effectiveDay in schedule.days
         }
     }

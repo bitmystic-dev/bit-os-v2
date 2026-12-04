@@ -1,52 +1,34 @@
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { componentTagger } from "lovable-tagger";
-import { defineConfig, loadEnv, type PluginOption } from "vite";
-import tsConfigPaths from "vite-tsconfig-paths";
+import { defineConfig } from "vite";
 
 const srcAlias = fileURLToPath(new URL("./src", import.meta.url));
-
-export default defineConfig(({ command, mode }) => {
-  const loadedEnv = loadEnv(mode, process.cwd(), "VITE_");
-  const viteEnvDefine = Object.fromEntries(
-    Object.entries(loadedEnv).map(([key, value]) => [
-      `import.meta.env.${key}`,
-      JSON.stringify(value),
-    ]),
-  );
-
-  return {
-    appType: "spa",
-    base: "./",
-    define: viteEnvDefine,
-    plugins: [
-      tanstackRouter({ target: "react", autoCodeSplitting: true }),
-      react(),
-      tailwindcss(),
-      tsConfigPaths({ projects: ["./tsconfig.json"] }),
-      command === "serve" && mode === "development" ? componentTagger() : undefined,
-    ].filter(Boolean) as PluginOption[],
-    resolve: {
-      alias: { "@": srcAlias },
-      dedupe: [
-        "react",
-        "react-dom",
-        "react/jsx-runtime",
-        "react/jsx-dev-runtime",
-        "@tanstack/react-query",
-        "@tanstack/query-core",
-      ],
+export default defineConfig({
+  appType: "spa",
+  base: "./",
+  root: "mobile",
+  plugins: [
+    {
+      name: "bitos-local-font-assets",
+      enforce: "pre",
+      transform(source, id) {
+        const localId = id.replaceAll("\\", "/").split("?")[0];
+        if (localId.endsWith("/src/styles.css"))
+          return source.replace(
+            "@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');",
+            "",
+          );
+        return null;
+      },
     },
-    server: {
-      host: "::",
-      port: 8080,
-      strictPort: process.env.LOVABLE_SANDBOX === "1",
-    },
-    build: {
-      outDir: "dist",
-      emptyOutDir: true,
-    },
-  };
+    react(),
+    tailwindcss(),
+  ],
+  resolve: {
+    alias: { "@": srcAlias },
+    dedupe: ["react", "react-dom", "react/jsx-runtime"],
+  },
+  server: { host: "0.0.0.0", port: 8081, strictPort: true },
+  build: { outDir: "../dist-mobile", emptyOutDir: true },
 });

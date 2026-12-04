@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "630836558945-qdh5tfl59iukffc8o2oodce9g23blrdd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.bitos.mobile",
+            "certificate_hash": "8c6356623a2c05eaff813cf3c52b4267cea73e1a"
+          }
+        },
+        {
           "client_id": "630836558945-b8ke3pgcj8j1h0ansbuaald7btvs7bhc.apps.googleusercontent.com",
           "client_type": 3
         }
