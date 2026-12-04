@@ -116,5 +116,4 @@ class BitOSNativePlugin : Plugin() {
 
     private fun preferencesJson():JSObject { val p=BlockPreferences.load(context);return JSObject().put("blockedPackages",JSArray().also{a->p.blockedPackages.forEach{a.put(it)}}).put("youtubeEnabled",p.youtubeEnabled).put("youtubeChannels",JSArray().also{a->p.youtubeChannels.forEach{a.put(it)}}).put("chromeEnabled",p.chromeEnabled).put("strictChrome",p.strictChrome).put("allowedDomains",JSArray().also{a->p.allowedDomains.forEach{a.put(it)}}).put("blockedDomains",JSArray().also{a->p.blockedDomains.forEach{a.put(it)}}) }
     private fun scheduleJson(s:FocusSchedule)=JSObject().put("id",s.id).put("name",s.name).put("startMinute",s.startMinute).put("endMinute",s.endMinute).put("days",JSArray().also{a->s.days.forEach{a.put(it)}}).put("enabled",s.enabled).put("blockedPackages",JSArray().also{a->s.blockedPackages.forEach{a.put(it)}}).put("breaks",s.breaks).put("breakMinutes",s.breakMinutes).put("resumeAfterBreak",s.resumeAfterBreak)
-    private fun JSONArray.strings():Set<String>=(0 until length()).mapNotNull{optString(it).takeIf(String::isNotBlank)}.toSet()
-}
+    private fun JSONArray.strings(): Set<String> = (0 until length()).mapNotNull { optString(it).takeIf(String::isNotBlank) }.toSet()
