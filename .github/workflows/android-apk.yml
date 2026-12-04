@@ -71,8 +71,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build debug and release APKs
-        run: gradle -p native-android --no-daemon assembleDebug assembleRelease
-
+        run: gradle -p native-android --no-daemon assembleDebug assembleRelease --stacktrace
       - name: Prepare named APK files
         run: |
           mkdir -p artifacts
